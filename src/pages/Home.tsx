@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   AlertCircle,
   AudioWaveform,
+  Cpu,
   Database,
   Globe,
   HelpCircle,
@@ -13,6 +14,8 @@ import {
 import { AssistantAvatar } from '../components/AssistantAvatar/AssistantAvatar';
 import { AssistantControls } from '../components/AssistantControls/AssistantControls';
 import { ChatWindow } from '../components/ChatWindow/ChatWindow';
+import { DexusIotAccessModal } from '../components/DexusIot/DexusIotAccessModal';
+import { DexusIotControlCenter } from '../components/DexusIot/DexusIotControlCenter';
 import { MicrophoneButton } from '../components/MicrophoneButton/MicrophoneButton';
 import { SettingsPanel } from '../components/SettingsPanel/SettingsPanel';
 import { VoiceVisualizer } from '../components/VoiceVisualizer/VoiceVisualizer';
@@ -20,6 +23,8 @@ import { useAssistant } from '../hooks/useAssistant';
 
 export function Home() {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [iotModalOpen, setIotModalOpen] = useState(false);
+  const [iotControlOpen, setIotControlOpen] = useState(false);
 
   const {
     config,
@@ -51,6 +56,12 @@ export function Home() {
   const lastAssistantMsg = [...messages]
     .reverse()
     .find((m) => m.role === 'assistant');
+
+  if (iotControlOpen) {
+    return (
+      <DexusIotControlCenter onExit={() => setIotControlOpen(false)} />
+    );
+  }
 
   return (
     <div className="relative min-h-screen bg-slate-950 text-slate-100 flex flex-col overflow-x-hidden">
@@ -120,6 +131,19 @@ export function Home() {
             >
               <HelpCircle className="h-4 w-4" />
               <span className="hidden sm:inline">Commands</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                stopAssistantSpeech();
+                setIotModalOpen(true);
+              }}
+              aria-label="Open DEXUS IoT connection dialog"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold tracking-wide text-cyan-200 hover:bg-cyan-500/25 transition-colors cursor-pointer"
+            >
+              <Cpu className="h-4 w-4 text-cyan-300" />
+              <span>CONNECT</span>
             </button>
 
             <button
@@ -291,6 +315,17 @@ export function Home() {
         intentCount={intents.length}
         onReloadKnowledge={() => {
           void reloadKnowledge(true);
+        }}
+      />
+
+      {/* DEXUS IoT Control Center Access Dialog */}
+      <DexusIotAccessModal
+        isOpen={iotModalOpen}
+        onClose={() => setIotModalOpen(false)}
+        onSuccess={() => {
+          stopAssistantSpeech();
+          setIotModalOpen(false);
+          setIotControlOpen(true);
         }}
       />
     </div>

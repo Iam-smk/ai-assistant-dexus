@@ -20,6 +20,7 @@ coverage
 *.local
 *serviceAccount*.json
 *firebase-adminsdk*.json
+esp32_firmware/**/secrets.h
 
 # Editor & OS files
 .vscode/*

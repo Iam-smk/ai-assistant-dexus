@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_ASSISTANT_CONFIG } from '../../data/defaultConfig';
+import { DEFAULT_INTENTS } from '../../data/defaultIntents';
+import { DEFAULT_RESPONSES } from '../../data/defaultResponses';
+import {
+  IOT_ROBOT_GREETINGS,
+  pickRandomNonRepeatingGreeting,
+} from '../../data/iotRobotGreetings';
+import {
+  diagnoseMixedContent,
+  validateAndNormalizeEsp32Endpoint,
+} from '../../services/esp32Client';
+import { createInitialContext } from '../contextManager';
+import {
+  extractVisitorName,
+  processRobotConversationTurn,
+} from '../iotConversationEngine';
+
+describe('DEXUS IoT Robot Engine & ESP32 Client', () => {
+  it('picks random greetings without repeating the immediately previous greeting', () => {
+    expect(IOT_ROBOT_GREETINGS.length).toBeGreaterThanOrEqual(8);
+
+    let lastId: string | null = null;
+    for (let i = 0; i < 25; i += 1) {
+      const next = pickRandomNonRepeatingGreeting(lastId);
+      expect(next.id).not.toBe(lastId);
+      lastId = next.id;
+    }
+  });
+
+  it('extracts visitor names cleanly and ignores status words', () => {
+    expect(extractVisitorName("I'm Arun")).toBe('Arun');
+    expect(extractVisitorName('My name is karthik raj')).toBe('Karthik Raj');
+    expect(extractVisitorName("I'm fine")).toBeNull();
+  });
+
+  it('supports two-way robot conversation with name memory and robot intents', () => {
+    let ctx = createInitialContext();
+    let visitorName: string | null = null;
+
+    // 1. Bare name reply right after "Who's there?"
+    const turn1 = processRobotConversationTurn({
+      userText: 'Arun',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: ctx,
+      visitorName,
+      awaitingName: true,
+    });
+    expect(turn1.visitorName).toBe('Arun');
+    expect(turn1.engineOutput.responseText).toContain('Arun');
+    ctx = turn1.engineOutput.updatedContext;
+    visitorName = turn1.visitorName;
+
+    // 2. Robot-specific "What are you doing?"
+    const turn2 = processRobotConversationTurn({
+      userText: 'What are you doing?',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: ctx,
+      visitorName,
+      awaitingName: false,
+    });
+    expect(turn2.engineOutput.intentId).toBe('iot_what_doing');
+    expect(turn2.engineOutput.responseText).toMatch(
+      /waiting to meet new people|standing guard with my ultrasonic sensor/i,
+    );
+    ctx = turn2.engineOutput.updatedContext;
+
+    // 3. Name recall
+    const turn3 = processRobotConversationTurn({
+      userText: 'What is my name?',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: ctx,
+      visitorName,
+      awaitingName: false,
+    });
+    expect(turn3.engineOutput.intentId).toBe('iot_remembered_name');
+    expect(turn3.engineOutput.responseText).toContain('Arun');
+
+    // 4. Existing DEXUS 2K26 knowledge still works in robot mode
+    const turn4 = processRobotConversationTurn({
+      userText: 'Tell me about Python Clash',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: turn3.engineOutput.updatedContext,
+      visitorName,
+      awaitingName: false,
+    });
+    expect(turn4.engineOutput.intentId).toBe('event_python_clash');
+    expect(turn4.engineOutput.responseText).toContain('PYTHON ONLY');
+  });
+
+  it('validates ESP32 IPv4/URL endpoints and diagnoses HTTPS mixed content accurately', () => {
+    const validLan = validateAndNormalizeEsp32Endpoint('192.168.1.105', 'http:');
+    expect(validLan.ok).toBe(true);
+    expect(validLan.normalizedBaseUrl).toBe('http://192.168.1.105');
+    expect(validLan.diagnostic?.willBlockMixedContent).toBe(false);
+
+    const httpsToHttpLan = validateAndNormalizeEsp32Endpoint(
+      '192.168.1.105',
+      'https:',
+    );
+    expect(httpsToHttpLan.ok).toBe(true);
+    expect(httpsToHttpLan.diagnostic?.willBlockMixedContent).toBe(true);
+
+    const httpsToLocalhost = diagnoseMixedContent(
+      'http://localhost:8080',
+      'https:',
+    );
+    expect(httpsToLocalhost.willBlockMixedContent).toBe(false);
+
+    const httpsTunnel = validateAndNormalizeEsp32Endpoint(
+      'https://dexus-robot.trycloudflare.com',
+      'https:',
+    );
+    expect(httpsTunnel.ok).toBe(true);
+    expect(httpsTunnel.diagnostic?.willBlockMixedContent).toBe(false);
+
+    const badIp = validateAndNormalizeEsp32Endpoint('999.168.1.500');
+    expect(badIp.ok).toBe(false);
+    expect(badIp.errorMessage).toBeTruthy();
+
+    const empty = validateAndNormalizeEsp32Endpoint('   ');
+    expect(empty.ok).toBe(false);
+  });
+});

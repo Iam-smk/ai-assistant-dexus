@@ -20,6 +20,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Public read-only access for non-sensitive DEXUS IoT robot configuration
+    match /dexus_iot_config/{configId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Deny all other collections and writes by default
     match /{document=**} {
       allow read, write: if false;

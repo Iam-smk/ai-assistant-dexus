@@ -31,6 +31,21 @@
       }
     }
   },
+  "dexus_iot_config": {
+    "default": {
+      "id": "default",
+      "detectionThresholdCm": 80,
+      "exitDistanceCm": 105,
+      "minStableSamples": 3,
+      "cooldownSeconds": 15,
+      "greetingEnabled": true,
+      "defaultLanguage": "en-IN",
+      "robotPreset": "friendly",
+      "voiceRate": 0.94,
+      "voicePitch": 0.86,
+      "voiceVolume": 1
+    }
+  },
   "intents": {
     "greeting_basic": {
       "id": "greeting_basic",

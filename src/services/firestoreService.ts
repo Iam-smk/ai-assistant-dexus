@@ -8,9 +8,11 @@ import {
 } from 'firebase/firestore';
 import { DEFAULT_ASSISTANT_CONFIG } from '../data/defaultConfig';
 import { DEFAULT_INTENTS } from '../data/defaultIntents';
+import { DEFAULT_IOT_CLOUD_CONFIG } from '../data/defaultIotConfig';
 import { DEFAULT_RESPONSES } from '../data/defaultResponses';
 import type { AssistantConfig, KnowledgeSource } from '../types/assistant';
 import type { IntentDefinition, ResponseEntry } from '../types/conversation';
+import type { DexusIotCloudConfig } from '../types/iot';
 import { getFirebaseClient } from './firebase';
 
 export interface KnowledgeBundle {
@@ -273,5 +275,100 @@ export async function loadKnowledgeBundle(
         ? `Firestore unavailable (${err.message}); using built-in local rules.`
         : 'Firestore unavailable; using built-in local rules.';
     return buildLocalFallback(message);
+  }
+}
+
+export interface DexusIotCloudBundle {
+  config: DexusIotCloudConfig;
+  source: Exclude<KnowledgeSource, 'loading'>;
+  notice: string | null;
+}
+
+export async function loadDexusIotConfig(): Promise<DexusIotCloudBundle> {
+  const { db, isConfigured } = getFirebaseClient();
+  if (!isConfigured || !db) {
+    return {
+      config: DEFAULT_IOT_CLOUD_CONFIG,
+      source: 'local-fallback',
+      notice: 'Using local default DEXUS IoT configuration.',
+    };
+  }
+
+  try {
+    const snap = await getDoc(doc(db, 'dexus_iot_config', 'default'));
+    if (!snap.exists()) {
+      return {
+        config: DEFAULT_IOT_CLOUD_CONFIG,
+        source: 'local-fallback',
+        notice: 'dexus_iot_config/default not seeded yet; using local defaults.',
+      };
+    }
+
+    const raw = snap.data() as Record<string, unknown>;
+    const preset =
+      raw.robotPreset === 'friendly' ||
+      raw.robotPreset === 'deep' ||
+      raw.robotPreset === 'energetic'
+        ? raw.robotPreset
+        : DEFAULT_IOT_CLOUD_CONFIG.robotPreset;
+
+    const language =
+      raw.defaultLanguage === 'en-IN' ||
+      raw.defaultLanguage === 'en-US' ||
+      raw.defaultLanguage === 'en-GB' ||
+      raw.defaultLanguage === 'ta-IN'
+        ? raw.defaultLanguage
+        : DEFAULT_IOT_CLOUD_CONFIG.defaultLanguage;
+
+    return {
+      config: {
+        id: typeof raw.id === 'string' ? raw.id : 'default',
+        detectionThresholdCm:
+          typeof raw.detectionThresholdCm === 'number'
+            ? raw.detectionThresholdCm
+            : DEFAULT_IOT_CLOUD_CONFIG.detectionThresholdCm,
+        exitDistanceCm:
+          typeof raw.exitDistanceCm === 'number'
+            ? raw.exitDistanceCm
+            : DEFAULT_IOT_CLOUD_CONFIG.exitDistanceCm,
+        minStableSamples:
+          typeof raw.minStableSamples === 'number'
+            ? raw.minStableSamples
+            : DEFAULT_IOT_CLOUD_CONFIG.minStableSamples,
+        cooldownSeconds:
+          typeof raw.cooldownSeconds === 'number'
+            ? raw.cooldownSeconds
+            : DEFAULT_IOT_CLOUD_CONFIG.cooldownSeconds,
+        greetingEnabled:
+          typeof raw.greetingEnabled === 'boolean'
+            ? raw.greetingEnabled
+            : DEFAULT_IOT_CLOUD_CONFIG.greetingEnabled,
+        defaultLanguage: language,
+        robotPreset: preset,
+        voiceRate:
+          typeof raw.voiceRate === 'number'
+            ? raw.voiceRate
+            : DEFAULT_IOT_CLOUD_CONFIG.voiceRate,
+        voicePitch:
+          typeof raw.voicePitch === 'number'
+            ? raw.voicePitch
+            : DEFAULT_IOT_CLOUD_CONFIG.voicePitch,
+        voiceVolume:
+          typeof raw.voiceVolume === 'number'
+            ? raw.voiceVolume
+            : DEFAULT_IOT_CLOUD_CONFIG.voiceVolume,
+      },
+      source: 'firestore',
+      notice: null,
+    };
+  } catch (err) {
+    return {
+      config: DEFAULT_IOT_CLOUD_CONFIG,
+      source: 'local-fallback',
+      notice:
+        err instanceof Error
+          ? `Firestore IoT config unavailable (${err.message}); using local defaults.`
+          : 'Firestore IoT config unavailable; using local defaults.',
+    };
   }
 }
