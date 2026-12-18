@@ -4,16 +4,16 @@ export const DEFAULT_ASSISTANT_CONFIG: AssistantConfig = {
   id: 'default',
   assistantName: 'Dexus',
   welcomeMessage:
-    "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+    "Hello! Welcome to DEXUS 2K26 — ANJAC Sivakasi's State Level Intercollegiate Meet. I'm Dexus, your voice guide. Ask me about all 7 events, registration & UPI payment, rules, documents, or contacts!",
   welcomeMessagesByLanguage: {
     'en-IN':
-      "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+      "Hello! Welcome to DEXUS 2K26 — ANJAC Sivakasi's State Level Intercollegiate Meet. I'm Dexus, your voice guide. Ask me about all 7 events, registration & UPI payment, rules, documents, or contacts!",
     'en-US':
-      "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+      "Hello! Welcome to DEXUS 2K26 — ANJAC Sivakasi's State Level Intercollegiate Meet. I'm Dexus, your voice guide. Ask me about all 7 events, registration & UPI payment, rules, documents, or contacts!",
     'en-GB':
-      "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+      "Hello! Welcome to DEXUS 2K26 — ANJAC Sivakasi's State Level Intercollegiate Meet. I'm Dexus, your voice guide. Ask me about all 7 events, registration & UPI payment, rules, documents, or contacts!",
     'ta-IN':
-      'வணக்கம்! நல்வரவு. நான் டெக்சஸ், உங்கள் குரல் உதவியாளர். இன்று நான் உங்களுக்கு எப்படி உதவலாம்?',
+      'வணக்கம்! சிவகாசி ANJAC கல்லூரியின் DEXUS 2K26 விழாவிற்கு நல்வரவு. நான் டெக்சஸ், உங்கள் குரல் வழிகாட்டி. நிகழ்வுகள், பதிவு முறை, கட்டணம், விதிகள் மற்றும் தொடர்பு விவரங்களைக் கேளுங்கள்!',
   },
   defaultLanguage: 'en-IN',
   voiceSettings: {
@@ -25,7 +25,7 @@ export const DEFAULT_ASSISTANT_CONFIG: AssistantConfig = {
   },
   personality: {
     tone: 'friendly',
-    tagline: 'Deterministic Rule-Based Voice Assistant',
+    tagline: 'DEXUS 2K26 Intercollegiate Voice Guide',
   },
   features: {
     voiceInputEnabled: true,

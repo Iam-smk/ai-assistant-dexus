@@ -3,12 +3,12 @@
     "default": {
       "id": "default",
       "assistantName": "Dexus",
-      "welcomeMessage": "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+      "welcomeMessage": "Hello! Welcome to DEXUS 2K26 — ANJAC Sivakasi's State Level Intercollegiate Meet. I'm Dexus, your voice guide. Ask me about all 7 events, registration & UPI payment, rules, documents, or contacts!",
       "welcomeMessagesByLanguage": {
-        "en-IN": "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
-        "en-US": "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
-        "en-GB": "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
-        "ta-IN": "வணக்கம்! நல்வரவு. நான் டெக்சஸ், உங்கள் குரல் உதவியாளர். இன்று நான் உங்களுக்கு எப்படி உதவலாம்?"
+        "en-IN": "Hello! Welcome to DEXUS 2K26 — ANJAC Sivakasi's State Level Intercollegiate Meet. I'm Dexus, your voice guide. Ask me about all 7 events, registration & UPI payment, rules, documents, or contacts!",
+        "en-US": "Hello! Welcome to DEXUS 2K26 — ANJAC Sivakasi's State Level Intercollegiate Meet. I'm Dexus, your voice guide. Ask me about all 7 events, registration & UPI payment, rules, documents, or contacts!",
+        "en-GB": "Hello! Welcome to DEXUS 2K26 — ANJAC Sivakasi's State Level Intercollegiate Meet. I'm Dexus, your voice guide. Ask me about all 7 events, registration & UPI payment, rules, documents, or contacts!",
+        "ta-IN": "வணக்கம்! சிவகாசி ANJAC கல்லூரியின் DEXUS 2K26 விழாவிற்கு நல்வரவு. நான் டெக்சஸ், உங்கள் குரல் வழிகாட்டி. நிகழ்வுகள், பதிவு முறை, கட்டணம், விதிகள் மற்றும் தொடர்பு விவரங்களைக் கேளுங்கள்!"
       },
       "defaultLanguage": "en-IN",
       "voiceSettings": {
@@ -20,7 +20,7 @@
       },
       "personality": {
         "tone": "friendly",
-        "tagline": "Deterministic Rule-Based Voice Assistant"
+        "tagline": "DEXUS 2K26 Intercollegiate Voice Guide"
       },
       "features": {
         "voiceInputEnabled": true,
@@ -808,6 +808,739 @@
       "priority": 82,
       "enabled": true,
       "minConfidence": 0.5
+    },
+    "dexus_overview": {
+      "id": "dexus_overview",
+      "name": "DEXUS 2K26 Overview & Host College",
+      "category": "symposium",
+      "keywords": [
+        "dexus",
+        "2k26",
+        "symposium",
+        "intercollegiate",
+        "anjac",
+        "sivakasi",
+        "accreditation",
+        "nirf",
+        "naac",
+        "tagline",
+        "college"
+      ],
+      "alternativePhrases": [
+        "what is dexus",
+        "what is dexus 2k26",
+        "about dexus",
+        "about dexus 2k26",
+        "tell me about dexus",
+        "tell me about the symposium",
+        "intercollegiate meet",
+        "which college is conducting dexus",
+        "which department conducts dexus",
+        "anjac accreditations",
+        "dexus tagline",
+        "டெக்சஸ் என்றால் என்ன"
+      ],
+      "patterns": [
+        "\\b(what\\s+is|about|tell\\s+me\\s+about|explain)\\s+dexus(\\s*2k26|\\s*2026)?\\b",
+        "\\bintercollegiate\\s+(meet|symposium|event)\\b",
+        "\\b(anjac|ayya\\s+nadar\\s+janaki\\s+ammal|naac|nirf|accreditation)\\b",
+        "\\bwhich\\s+(college|department)\\b"
+      ],
+      "priority": 96,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_events_all",
+        "dexus_schedule_fee",
+        "dexus_registration"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_schedule_fee": {
+      "id": "dexus_schedule_fee",
+      "name": "DEXUS 2K26 Date, Venue & Fee",
+      "category": "symposium",
+      "keywords": [
+        "fee",
+        "cost",
+        "gst",
+        "lunch",
+        "food",
+        "certificate",
+        "venue",
+        "location",
+        "cutoff",
+        "reveal",
+        "december",
+        "schedule",
+        "onspot",
+        "கட்டணம்"
+      ],
+      "alternativePhrases": [
+        "when is dexus",
+        "when is dexus 2k26",
+        "dexus date",
+        "date of dexus",
+        "event date",
+        "where is dexus held",
+        "where is the venue",
+        "what is the registration fee",
+        "registration fee",
+        "entry fee",
+        "is lunch provided",
+        "is food provided",
+        "will we get certificate",
+        "e certificate",
+        "team name reveal",
+        "on spot registration time",
+        "reporting time",
+        "dexus schedule",
+        "டெக்சஸ் எப்போது",
+        "பதிவு கட்டணம் என்ன"
+      ],
+      "patterns": [
+        "\\b(when\\s+is|date\\s+of)\\s+dexus\\b",
+        "\\bdexus\\s*(2k26|2026)?\\s*(date|schedule|timing|venue|location|fee)\\b",
+        "\\b(registration|entry|participant)\\s+fee\\b",
+        "\\b(how\\s+much|200|gst)\\b.*\\b(fee|pay|registration|cost)\\b",
+        "\\b(on\\s*-?\\s*spot|9\\s*:?\\s*30|team\\s+name\\s+reveal|lunch|e\\s*-?\\s*certificates?|certificates?)\\b",
+        "\\bwhere\\s+is\\s+(dexus|the\\s+event|the\\s+venue|the\\s+college)\\b"
+      ],
+      "priority": 97,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_registration",
+        "dexus_payment",
+        "dexus_documents"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_eligibility": {
+      "id": "dexus_eligibility",
+      "name": "Eligibility & Combined UG/PG Streams",
+      "category": "rules",
+      "keywords": [
+        "eligibility",
+        "eligible",
+        "department",
+        "stream",
+        "streams",
+        "ug",
+        "pg",
+        "bsc",
+        "msc",
+        "bca",
+        "mca",
+        "combine",
+        "combination",
+        "clash",
+        "தகுதி"
+      ],
+      "alternativePhrases": [
+        "who can participate",
+        "eligibility criteria",
+        "eligible departments",
+        "which departments can participate",
+        "can ug and pg combine",
+        "combined ug and pg",
+        "how many teams per college",
+        "how many events can one student participate in",
+        "can one student join multiple events",
+        "can a student join two events",
+        "time clash rule",
+        "யார் பங்கேற்கலாம்"
+      ],
+      "patterns": [
+        "\\b(who\\s+can\\s+participate|eligib(le|ility))\\b",
+        "\\b(ug|pg|b\\.?sc|m\\.?sc|bca|mca|data\\s+science|computer\\s+science)\\b.*\\b(combine|combination|team|participate|eligible|stream)\\b",
+        "\\b(how\\s+many|one)\\s+(team|teams|event|events)\\b.*\\b(college|department|student|participate)\\b",
+        "\\b(time\\s+clash|one\\s+event\\s+per\\s+student|one\\s+team\\s+per\\s+department)\\b"
+      ],
+      "priority": 96,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_documents",
+        "dexus_registration",
+        "dexus_rules"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_registration": {
+      "id": "dexus_registration",
+      "name": "Registration Steps & Team Pass",
+      "category": "registration",
+      "keywords": [
+        "register",
+        "registration",
+        "account",
+        "pass",
+        "dashboard",
+        "edit",
+        "dx26",
+        "pending",
+        "verified",
+        "custom",
+        "பதிவு"
+      ],
+      "alternativePhrases": [
+        "how to register",
+        "how do i register",
+        "registration process",
+        "registration steps",
+        "steps to register",
+        "shared team account",
+        "my pass",
+        "team dashboard",
+        "can we edit participant names",
+        "how to edit names after registration",
+        "what is registration id",
+        "what is pending status",
+        "எப்படி பதிவு செய்வது"
+      ],
+      "patterns": [
+        "\\bhow\\s+(to|do\\s+i|can\\s+we)\\s+register\\b",
+        "\\b(registration\\s+(process|steps|workflow|id|guide)|register\\s+for\\s+dexus)\\b",
+        "\\b(shared\\s+team\\s+account|team\\s+dashboard|my\\s+pass|edit\\s+participant\\s+names?|dx26)\\b",
+        "\\b(pending|verification)\\s+status\\b"
+      ],
+      "priority": 96,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_payment",
+        "dexus_documents",
+        "dexus_eligibility"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_payment": {
+      "id": "dexus_payment",
+      "name": "UPI Payment & Bank Policy",
+      "category": "registration",
+      "keywords": [
+        "pay",
+        "upi",
+        "utr",
+        "qr",
+        "transaction",
+        "bank",
+        "ifsc",
+        "account",
+        "okaxis",
+        "sathiyapalaniselvam"
+      ],
+      "alternativePhrases": [
+        "how to pay",
+        "payment details",
+        "payment process",
+        "upi id",
+        "what is the upi id",
+        "official upi id",
+        "bank account details",
+        "ifsc code",
+        "transaction reference",
+        "utr number"
+      ],
+      "patterns": [
+        "\\b(upi(\\s+id)?|utr|bank\\s+(account|name|details)|ifsc|qr\\s+payment)\\b",
+        "\\bhow\\s+(to|do\\s+i)\\s+pay\\b",
+        "\\b(payment\\s+(details|policy|method|verification)|transaction\\s+(id|reference))\\b"
+      ],
+      "priority": 97,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_registration",
+        "dexus_contact"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_rules": {
+      "id": "dexus_rules",
+      "name": "General Rules & Conduct",
+      "category": "rules",
+      "keywords": [
+        "rule",
+        "guidelines",
+        "regulations",
+        "disqualification",
+        "misconduct",
+        "judges",
+        "விதிகள்"
+      ],
+      "alternativePhrases": [
+        "general rules",
+        "what are the rules",
+        "event rules",
+        "dexus rules",
+        "rules and regulations",
+        "code of conduct",
+        "judges decision",
+        "பொது விதிகள்"
+      ],
+      "patterns": [
+        "\\b(general|dexus|symposium|competition|all)\\s+rules\\b",
+        "\\bwhat\\s+are\\s+the\\s+(general\\s+)?rules\\b",
+        "\\b(rules\\s+(and|&)\\s+(regulations|guidelines)|disqualification|misconduct)\\b"
+      ],
+      "priority": 95,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_documents",
+        "dexus_eligibility",
+        "dexus_events_all"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_documents": {
+      "id": "dexus_documents",
+      "name": "Mandatory Documents & Reporting Checklist",
+      "category": "rules",
+      "keywords": [
+        "document",
+        "documents",
+        "bonafide",
+        "id",
+        "card",
+        "hod",
+        "checklist",
+        "bring",
+        "carry",
+        "reporting",
+        "ஆவணங்கள்"
+      ],
+      "alternativePhrases": [
+        "what documents are required",
+        "documents required",
+        "mandatory documents",
+        "what should i bring",
+        "what to bring",
+        "reporting checklist",
+        "bonafide certificate",
+        "college id card",
+        "என்ன ஆவணங்கள் வேண்டும்"
+      ],
+      "patterns": [
+        "\\b(bonafide|college\\s+id(\\s+card)?|hod\\s+bonafide|reporting\\s+checklist)\\b",
+        "\\b(what|which)\\s+(documents?|things?|items?)\\s+(should\\s+i\\s+bring|to\\s+bring|are\\s+required|needed)\\b",
+        "\\bmandatory\\s+(documents?|checklist)\\b"
+      ],
+      "priority": 97,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_schedule_fee",
+        "dexus_rules"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_committee": {
+      "id": "dexus_committee",
+      "name": "Organizing Committee & Representatives",
+      "category": "contact",
+      "keywords": [
+        "committee",
+        "organizers",
+        "patron",
+        "president",
+        "convener",
+        "hod",
+        "secretaries",
+        "secretary",
+        "representative",
+        "representatives",
+        "student",
+        "faculty",
+        "principal",
+        "correspondent"
+      ],
+      "alternativePhrases": [
+        "organizing committee",
+        "who are the organizers",
+        "who is the convener",
+        "who is the principal",
+        "who is the patron",
+        "organizing secretaries",
+        "organizing members",
+        "student representatives",
+        "student coordinators",
+        "faculty coordinators"
+      ],
+      "patterns": [
+        "\\b(organizing\\s+(committee|secretar(y|ies)|members)|student\\s+representatives?)\\b",
+        "\\bwho\\s+(is|are)\\s+the\\s+(patron|president|principal|convener|hod|organizers?|coordinators?|committee)\\b"
+      ],
+      "priority": 96,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_contact",
+        "dexus_overview"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_contact": {
+      "id": "dexus_contact",
+      "name": "DEXUS Contact & Helpline",
+      "category": "contact",
+      "keywords": [
+        "contact",
+        "phone",
+        "mobile",
+        "number",
+        "email",
+        "helpline",
+        "instagram",
+        "social",
+        "reach",
+        "தொடர்பு"
+      ],
+      "alternativePhrases": [
+        "contact details",
+        "contact number",
+        "phone number",
+        "email id",
+        "how to contact organizers",
+        "helpdesk number",
+        "social media handle",
+        "தொடர்பு கொள்ள"
+      ],
+      "patterns": [
+        "\\b(contact\\s+(details|info|information|number|desk|us)|phone\\s+number|email\\s*(id|address)?|helpline|helpdesk)\\b",
+        "\\bhow\\s+(can\\s+i|to)\\s+contact\\b",
+        "\\b(social\\s+media|instagram|8838776711|7904907825)\\b"
+      ],
+      "priority": 95,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_committee",
+        "dexus_overview"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_not_specified": {
+      "id": "dexus_not_specified",
+      "name": "Unpublished Details & Transparency",
+      "category": "symposium",
+      "keywords": [
+        "prize",
+        "prizes",
+        "cash",
+        "reward",
+        "award",
+        "rubric",
+        "scoring",
+        "evaluation",
+        "criteria",
+        "hourly",
+        "upload",
+        "timing"
+      ],
+      "alternativePhrases": [
+        "what is the cash prize",
+        "prize money",
+        "prize details",
+        "award amount",
+        "evaluation criteria",
+        "scoring rubric",
+        "judging criteria",
+        "detailed timetable",
+        "hourly schedule",
+        "where to upload ai director video",
+        "ai director upload link",
+        "what is not specified on website"
+      ],
+      "patterns": [
+        "\\b(cash\\s+prize|prize\\s+(money|amount|details)|winning\\s+amount)\\b",
+        "\\b(evaluation|judging|scoring)\\s+(criteria|rubric|scheme)\\b",
+        "\\b(hourly|detailed|exact)\\s+(schedule|timetable|timings)\\b",
+        "\\b(upload\\s+(link|email|portal)|where\\s+to\\s+(upload|submit).*video)\\b",
+        "\\bnot\\s+specified\\s+on\\s+(the\\s+)?website\\b"
+      ],
+      "priority": 98,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_contact",
+        "dexus_schedule_fee"
+      ],
+      "minConfidence": 0.45
+    },
+    "dexus_events_all": {
+      "id": "dexus_events_all",
+      "name": "All 7 DEXUS Events Overview",
+      "category": "event",
+      "keywords": [
+        "event",
+        "events",
+        "technical",
+        "nontechnical",
+        "list",
+        "competitions",
+        "arenas",
+        "நிகழ்வுகள்"
+      ],
+      "alternativePhrases": [
+        "what are the events",
+        "list all events",
+        "show all events",
+        "all events in dexus",
+        "dexus events",
+        "what are dexus events",
+        "tell me about dexus events",
+        "technical events",
+        "non technical events",
+        "tell me about the events",
+        "how many events are there",
+        "என்ன நிகழ்வுகள் உள்ளன"
+      ],
+      "patterns": [
+        "\\b(all|list|show|what\\s+are|how\\s+many|tell\\s+me\\s+about)\\s+(the\\s+)?(7\\s+|seven\\s+)?(dexus\\s+)?events\\b",
+        "\\b(technical|non\\s*-?\\s*technical)\\s+events\\b",
+        "\\bdexus(\\s*2k26|\\s*2026)?\\s+events\\b",
+        "\\bevents\\s+in\\s+dexus\\b"
+      ],
+      "priority": 94,
+      "enabled": true,
+      "followUpIntents": [
+        "event_python_clash",
+        "event_human_vs_ai",
+        "event_treasure_hunt",
+        "event_prompt_wars",
+        "event_pixel_perfect",
+        "event_innovator_auction",
+        "event_ai_director"
+      ],
+      "minConfidence": 0.45
+    },
+    "event_python_clash": {
+      "id": "event_python_clash",
+      "name": "Event E1: Python Clash",
+      "category": "event",
+      "keywords": [
+        "python",
+        "clash",
+        "coding",
+        "leetcode",
+        "programming",
+        "compiler",
+        "algorithms",
+        "e1"
+      ],
+      "alternativePhrases": [
+        "python clash",
+        "tell me about python clash",
+        "python clash rules",
+        "software contest",
+        "coding event",
+        "programming event"
+      ],
+      "patterns": [
+        "\\bpython\\s*clash\\b",
+        "\\b(software\\s+contest|leetcode|coding\\s+(event|contest|competition)|event\\s*1|e1)\\b"
+      ],
+      "priority": 99,
+      "enabled": true,
+      "followUpIntents": [
+        "event_human_vs_ai",
+        "dexus_events_all",
+        "dexus_registration"
+      ],
+      "minConfidence": 0.45
+    },
+    "event_human_vs_ai": {
+      "id": "event_human_vs_ai",
+      "name": "Event E2: Human vs AI",
+      "category": "event",
+      "keywords": [
+        "human",
+        "beyond",
+        "writing",
+        "electricity",
+        "scenario",
+        "e2"
+      ],
+      "alternativePhrases": [
+        "human vs ai",
+        "human versus ai",
+        "think beyond ai",
+        "tell me about human vs ai",
+        "human vs ai rules"
+      ],
+      "patterns": [
+        "\\bhuman\\s*(vs|versus)\\s*ai\\b",
+        "\\b(think\\s+beyond\\s+ai|ai\\s+gives\\s+the\\s+start|event\\s*2|e2)\\b"
+      ],
+      "priority": 99,
+      "enabled": true,
+      "followUpIntents": [
+        "event_treasure_hunt",
+        "dexus_events_all",
+        "dexus_registration"
+      ],
+      "minConfidence": 0.45
+    },
+    "event_treasure_hunt": {
+      "id": "event_treasure_hunt",
+      "name": "Event E3: Treasure Hunt",
+      "category": "event",
+      "keywords": [
+        "treasure",
+        "hunt",
+        "qr",
+        "clue",
+        "clues",
+        "detective",
+        "detectives",
+        "mystery",
+        "e3"
+      ],
+      "alternativePhrases": [
+        "treasure hunt",
+        "digital detectives",
+        "tell me about treasure hunt",
+        "treasure hunt rules",
+        "qr hunt"
+      ],
+      "patterns": [
+        "\\btreasure\\s*hunt\\b",
+        "\\b(digital\\s+detectives|qr\\s*(clue|hunt|scan)|event\\s*3|e3)\\b"
+      ],
+      "priority": 99,
+      "enabled": true,
+      "followUpIntents": [
+        "event_prompt_wars",
+        "dexus_events_all",
+        "dexus_registration"
+      ],
+      "minConfidence": 0.45
+    },
+    "event_prompt_wars": {
+      "id": "event_prompt_wars",
+      "name": "Event E4: Prompt Wars",
+      "category": "event",
+      "keywords": [
+        "prompt",
+        "wars",
+        "snippet",
+        "reverse",
+        "prompting",
+        "e4"
+      ],
+      "alternativePhrases": [
+        "prompt wars",
+        "ai prompting",
+        "tell me about prompt wars",
+        "prompt wars rules",
+        "reverse prompting",
+        "prompt snippet"
+      ],
+      "patterns": [
+        "\\bprompt\\s*wars\\b",
+        "\\b(ai\\s+prompting|reverse\\s+prompting|prompt\\s+snippet|event\\s*4|e4)\\b"
+      ],
+      "priority": 99,
+      "enabled": true,
+      "followUpIntents": [
+        "event_pixel_perfect",
+        "dexus_events_all",
+        "dexus_registration"
+      ],
+      "minConfidence": 0.45
+    },
+    "event_pixel_perfect": {
+      "id": "event_pixel_perfect",
+      "name": "Event E5: Pixel Perfect",
+      "category": "event",
+      "keywords": [
+        "pixel",
+        "perfect",
+        "image",
+        "photoshop",
+        "artwork",
+        "e5"
+      ],
+      "alternativePhrases": [
+        "pixel perfect",
+        "ai image generation",
+        "tell me about pixel perfect",
+        "pixel perfect rules",
+        "image generation event"
+      ],
+      "patterns": [
+        "\\bpixel\\s*perfect\\b",
+        "\\b(ai\\s+image\\s+generation|image\\s+generation\\s+(event|contest)|event\\s*5|e5)\\b"
+      ],
+      "priority": 99,
+      "enabled": true,
+      "followUpIntents": [
+        "event_innovator_auction",
+        "dexus_events_all",
+        "dexus_registration"
+      ],
+      "minConfidence": 0.45
+    },
+    "event_innovator_auction": {
+      "id": "event_innovator_auction",
+      "name": "Event E6: Innovator Auction",
+      "category": "event",
+      "keywords": [
+        "innovator",
+        "auction",
+        "bid",
+        "bidding",
+        "tech",
+        "e6"
+      ],
+      "alternativePhrases": [
+        "innovator auction",
+        "tech auction",
+        "tell me about innovator auction",
+        "innovator auction rules",
+        "auction event"
+      ],
+      "patterns": [
+        "\\binnovator\\s*auction\\b",
+        "\\b(tech\\s+auction|auction\\s+event|live\\s+bid|event\\s*6|e6)\\b"
+      ],
+      "priority": 99,
+      "enabled": true,
+      "followUpIntents": [
+        "event_ai_director",
+        "dexus_events_all",
+        "dexus_registration"
+      ],
+      "minConfidence": 0.45
+    },
+    "event_ai_director": {
+      "id": "event_ai_director",
+      "name": "Event E7: AI Director",
+      "category": "event",
+      "keywords": [
+        "director",
+        "video",
+        "topics",
+        "deadline",
+        "pre-submission",
+        "90",
+        "e7"
+      ],
+      "alternativePhrases": [
+        "ai director",
+        "ai video generation",
+        "tell me about ai director",
+        "ai director rules",
+        "ai director topics",
+        "official video topics",
+        "video generation event"
+      ],
+      "patterns": [
+        "\\bai\\s*director\\b",
+        "\\b(ai\\s+video\\s+generation|(official\\s+)?video\\s+topics|20\\.12\\.2026|90\\s*seconds|event\\s*7|e7)\\b",
+        "\\b(earth\\s+was\\s+never\\s+home|the\\s+last\\s+human|when\\s+ai\\s+learned\\s+to\\s+dream|the\\s+perfect\\s+world)\\b"
+      ],
+      "priority": 99,
+      "enabled": true,
+      "followUpIntents": [
+        "dexus_not_specified",
+        "dexus_events_all",
+        "dexus_registration"
+      ],
+      "minConfidence": 0.45
     }
   },
   "responses": {
@@ -926,21 +1659,21 @@
     "resp_intro_cap_1": {
       "id": "resp_intro_cap_1",
       "intentId": "intro_capabilities",
-      "text": "I can greet you, introduce myself, tell you the live time and date, share jokes, motivation, or fun facts, and guide you through supported commands.",
+      "text": "I am your DEXUS 2K26 Intercollegiate Guide and rule-based voice assistant! I can explain all 7 DEXUS events (Python Clash, Human vs AI, Treasure Hunt, Prompt Wars, Pixel Perfect, Innovator Auction, AI Director), registration & UPI payment steps, eligibility, mandatory documents, committee & contacts—plus tell live time/date and share jokes or motivation.",
       "language": "en-IN",
       "variation": "cap_1"
     },
     "resp_intro_cap_2": {
       "id": "resp_intro_cap_2",
       "intentId": "intro_capabilities",
-      "text": "Using predefined conversation rules, I handle greetings, general chat, live clock and calendar queries, help menus, and lighthearted small talk. Would you like to hear a list of commands?",
+      "text": "Using predefined conversation rules (no LLM), I guide participants completely on DEXUS 2K26 at ANJAC Sivakasi—event rules, team sizes, deadlines, Rs. 200/- fee & UPI flow, Bonafide/ID checklist—and also handle greetings, live clock/calendar queries, and small talk. Would you like to hear all 7 events or how to register?",
       "language": "en-IN",
       "variation": "cap_2"
     },
     "resp_intro_cap_ta_1": {
       "id": "resp_intro_cap_ta_1",
       "intentId": "intro_capabilities",
-      "text": "நான் உங்களை வரவேற்கவும், நேரம் மற்றும் தேதியைச் சொல்லவும், நகைச்சுவை மற்றும் ஊக்கமளிக்கும் வரிகளைப் பகிரவும், சாதாரண உரையாடல் நடத்தவும் முடியும்.",
+      "text": "நான் DEXUS 2K26 கல்லூரிகளுக்கு இடையேயான விழாவின் முழு வழிகாட்டி மற்றும் விதி அடிப்படையிலான குரல் உதவியாளர். 7 நிகழ்வுகள், பதிவு முறை, கட்டணம், விதிகள், மற்றும் நேரம்/தேதி, நகைச்சுவை போன்றவற்றில் உதவ முடியும்.",
       "language": "ta-IN",
       "variation": "tamil_1"
     },
@@ -1143,14 +1876,14 @@
     "resp_help_1": {
       "id": "resp_help_1",
       "intentId": "help_commands",
-      "text": "Here is what you can ask me: Greetings (\"Hello\", \"Good morning\"), Introduction (\"Who are you?\", \"What can you do?\"), Time & Date (\"What time is it?\", \"Today's date\", \"What day is today?\"), Small Talk (\"Tell me a joke\", \"Motivate me\", \"Fun fact\"), and General chat (\"How are you?\", \"Thank you\", \"Goodbye\").",
+      "text": "Here is everything you can ask me:\n• DEXUS 2K26 Guide: \"About DEXUS 2K26\", \"List all 7 events\", specific events (\"Python Clash\", \"Human vs AI\", \"Treasure Hunt\", \"Prompt Wars\", \"Pixel Perfect\", \"Innovator Auction\", \"AI Director\"), \"How to register\", \"UPI payment details\", \"Eligibility\", \"General rules\", \"Documents required\", \"Organizing committee\", \"Contact details\", and \"Cash prize / what is not specified\".\n• Everyday Voice Commands: Greetings (\"Hello\"), Time & Date (\"What time is it?\", \"Today's date\"), and Small Talk (\"Tell me a joke\", \"Motivate me\", \"Fun fact\").",
       "language": "en-IN",
       "variation": "help_1"
     },
     "resp_help_ta_1": {
       "id": "resp_help_ta_1",
       "intentId": "help_commands",
-      "text": "நீங்கள் என்னிடம் வணக்கம், நான் யார், நேரம் என்ன, இன்றைய தேதி, நகைச்சுவை, மற்றும் ஊக்கமளிக்கும் வரிகள் போன்றவற்றைக் கேட்கலாம்.",
+      "text": "நீங்கள் என்னிடம் \"DEXUS என்றால் என்ன?\", \"நிகழ்வுகள்\", \"பதிவு முறை\", \"விதிகள்\", \"ஆவணங்கள்\", \"தொடர்பு\" மற்றும் நேரம், தேதி, நகைச்சுவை போன்றவற்றைக் கேட்கலாம்.",
       "language": "ta-IN",
       "variation": "tamil_1"
     },
@@ -1286,6 +2019,188 @@
       "text": "Glad you think so! I'm always here when you want to chat.",
       "language": "en-IN",
       "variation": "comp_2"
+    },
+    "resp_dexus_overview_1": {
+      "id": "resp_dexus_overview_1",
+      "intentId": "dexus_overview",
+      "language": "en-IN",
+      "variation": "overview_1",
+      "text": "DEXUS 2K26 is a State Level Intercollegiate Meet organized by the Department of Data Science at Ayya Nadar Janaki Ammal College (ANJAC), Sivakasi - 626124, Tamil Nadu.\nTaglines: \"DREAM BEYOND LIMITS, INNOVATE BEYOND IMAGINATION.\" and \"THINK BOLD. BUILD BEYOND.\" (Data + Intelligence + Innovation).\nHost Accreditations: Autonomous (affiliated to Madurai Kamaraj University), NAAC Re-accredited (4th cycle) 'A+' Grade with CGPA 3.48 out of 4, UGC College of Excellence & Mentor Institution, DBT STAR College Status, Ranked 72nd at National Level in NIRF 2025, DST-FIST (2024) Supported, and ISO 9001:2015 Certified.\nWould you like to hear all 7 events, the event date & fee, or how to register?"
+    },
+    "resp_dexus_overview_ta_1": {
+      "id": "resp_dexus_overview_ta_1",
+      "intentId": "dexus_overview",
+      "language": "ta-IN",
+      "variation": "overview_ta_1",
+      "text": "DEXUS 2K26 என்பது சிவகாசி அய்ய நாடார் ஜானகி அம்மாள் கல்லூரியின் (ANJAC) Data Science துறை நடத்தும் மாநில அளவிலான கல்லூரிகளுக்கு இடையேயான தொழில்நுட்ப விழா (State Level Intercollegiate Meet). இது NAAC A+ மற்றும் NIRF 2025-ல் 72-வது இடம் பெற்ற தன்னாட்சி கல்லூரியில் டிசம்பர் 23, 2026 அன்று நடைபெறுகிறது."
+    },
+    "resp_dexus_schedule_fee_1": {
+      "id": "resp_dexus_schedule_fee_1",
+      "intentId": "dexus_schedule_fee",
+      "language": "en-IN",
+      "variation": "schedule_fee_1",
+      "text": "Here are the DEXUS 2K26 key dates, venue, and fee details:\n• Date: Wednesday, 23 December 2026 (23.12.2026)\n• Venue: Ayya Nadar Janaki Ammal College (ANJAC), Sivakasi - 626124, Tamil Nadu (Dept. of Data Science)\n• Team Name Reveal: Locked upon registration and automatically revealed on 23 December 2026 at 9:00 AM\n• On-Spot Registration Cutoff: Closes strictly at 9:30 AM (be sure to report before 9:30 AM)\n• AI Director Pre-Submission Deadline: 20 December 2026 (20.12.2026)\n• Registration Fee: Rs. 200/- per participant (including 18% GST)\n• Hospitality & Certificates: Lunch will be provided on 23 December 2026, and E-Certificates will be provided for winners, runners, and all participants."
+    },
+    "resp_dexus_schedule_fee_ta_1": {
+      "id": "resp_dexus_schedule_fee_ta_1",
+      "intentId": "dexus_schedule_fee",
+      "language": "ta-IN",
+      "variation": "schedule_fee_ta_1",
+      "text": "DEXUS 2K26 நடைபெறும் நாள்: 23 டிசம்பர் 2026 (புதன்கிழமை), இடம்: ANJAC கல்லூரி, சிவகாசி. On-spot பதிவு காலை 9:30 மணிக்கு முடிவடையும்; Team Name காலை 9:00 மணிக்கு வெளியிடப்படும். பதிவு கட்டணம்: ஒருவருக்கு ரூ. 200/- (18% GST உட்பட). மதிய உணவு மற்றும் அனைவருக்கும் E-Certificate வழங்கப்படும்."
+    },
+    "resp_dexus_eligibility_1": {
+      "id": "resp_dexus_eligibility_1",
+      "intentId": "dexus_eligibility",
+      "language": "en-IN",
+      "variation": "eligibility_1",
+      "text": "DEXUS 2K26 Eligibility & Participation Rules:\n• Team Limit: Only one team per Department per college.\n• Event Clash Rule: One student can participate in only one event to avoid time clashes.\n• 4 Eligible Combined UG & PG Streams (UG and PG students in the same discipline share a single combined team per college):\n  1. Computer Science: B.Sc CS & M.Sc CS\n  2. Information Technology: B.Sc IT & M.Sc IT\n  3. Data Science: B.Sc DS & M.Sc DS\n  4. Computer Applications: BCA & MCA\nIf your college is not listed during online registration, you can select the Custom College option and enter its full name manually."
+    },
+    "resp_dexus_eligibility_ta_1": {
+      "id": "resp_dexus_eligibility_ta_1",
+      "intentId": "dexus_eligibility",
+      "language": "ta-IN",
+      "variation": "eligibility_ta_1",
+      "text": "ஒரு கல்லூரியின் ஒரு துறைக்கு ஒரு அணி மட்டுமே அனுமதிக்கப்படும், மேலும் ஒரு மாணவர் ஒரு நிகழ்வில் மட்டுமே பங்கேற்க முடியும். தகுதியான துறைகள் (UG & PG இணைந்து): B.Sc/M.Sc CS, B.Sc/M.Sc IT, B.Sc/M.Sc DS, மற்றும் BCA & MCA."
+    },
+    "resp_dexus_registration_1": {
+      "id": "resp_dexus_registration_1",
+      "intentId": "dexus_registration",
+      "language": "en-IN",
+      "variation": "registration_1",
+      "text": "Step-by-Step Website Registration Guide for DEXUS 2K26:\n1. Create or Sign In to a Shared Team Account: Use one team email and password (minimum 6 characters). That email permanently binds to your College and Department upon your first registration and lets anyone in the team access Team Dashboard (\"My Pass\") or use \"Edit Participant Names\".\n2. Select College & Department: Choose your college (or enter custom college name) and select your eligible UG/PG combined stream.\n3. Select Events & Add Participants: Pick events from the 7 competitions (you can register multiple events at once or add more later from Team Dashboard) and enter each student's Full Name, Phone Number, and individual UG/PG programme.\n4. Review Fee & Pay via UPI: Fee is Rs. 200/- per participant (incl. 18% GST). Scan the official UPI QR or pay to the official UPI ID.\n5. Submit UTR & Get Registration ID: Enter your 6–40 character UPI Reference / UTR / Bank Transaction ID, accept General Rules, and submit to receive your Registration ID (format DX26-XXXXXX). All new submissions enter \"Pending\" status until an organizer verifies payment and marks it \"Verified\"."
+    },
+    "resp_dexus_registration_ta_1": {
+      "id": "resp_dexus_registration_ta_1",
+      "intentId": "dexus_registration",
+      "language": "ta-IN",
+      "variation": "registration_ta_1",
+      "text": "பதிவு முறை: 1) Shared Team Account (Email & Password min 6 எழுத்துகள்) உருவாக்குங்கள். 2) கல்லூரி மற்றும் தகுதியான துறையைத் தேர்ந்தெடுக்கவும். 3) நிகழ்வுகள் மற்றும் மாணவர் விவரங்களை உள்ளிடவும். 4) ஒருவருக்கு ரூ. 200/- UPI மூலம் செலுத்தி, 6–40 எழுத்து UTR எண்ணை உள்ளிட்டு DX26-XXXXXX Registration ID பெறுங்கள்."
+    },
+    "resp_dexus_payment_1": {
+      "id": "resp_dexus_payment_1",
+      "intentId": "dexus_payment",
+      "language": "en-IN",
+      "variation": "payment_1",
+      "text": "DEXUS 2K26 Official Payment Details:\n• Fee Rate: Rs. 200/- per participant (including 18% GST)\n• Official UPI ID: sathiyapalaniselvam1010-1@okaxis\n• Account Holder Name: DEXUS 2K26 — Dept. of Data Science, ANJAC (Branch: Sivakasi)\n• Reference Requirement: Enter the 6 to 40 character UPI Reference / UTR / Bank Transaction ID on the form (only exact Rs. 200 x participant count is accepted).\n• Verification Workflow: Submissions start in Pending status and are reviewed by an authorized admin before turning Verified.\n• Bank Account / IFSC Note: Bank Name, Account Number, and IFSC Code are not listed on the public portal (configured by organizers in Admin Settings)."
+    },
+    "resp_dexus_rules_1": {
+      "id": "resp_dexus_rules_1",
+      "intentId": "dexus_rules",
+      "language": "en-IN",
+      "variation": "rules_1",
+      "text": "DEXUS 2K26 Official General Rules (10 Rules):\n1. Only one team per Department per college.\n2. One student can participate in only one event to avoid time clash.\n3. UG & PG combination allowed (UG & PG CS, UG & PG DS, IT, BCA & MCA).\n4. Bring your Original College ID card and Bonafide Certificate signed by HOD.\n5. Registration fee is Rs. 200/- (including 18% GST) per participant.\n6. On-spot registration will be closed at 9:30 AM.\n7. Be on time for your respective event.\n8. Any misconduct leads to immediate disqualification.\n9. Judges' decision will be final.\n10. E-Certificate will be provided for winners, runners, and all participants."
+    },
+    "resp_dexus_rules_ta_1": {
+      "id": "resp_dexus_rules_ta_1",
+      "intentId": "dexus_rules",
+      "language": "ta-IN",
+      "variation": "rules_ta_1",
+      "text": "DEXUS 2K26 முக்கிய விதிகள்: 1) ஒரு துறைக்கு ஒரு அணி; ஒரு மாணவர் ஒரு நிகழ்வு மட்டுமே. 2) UG & PG இணைந்து பங்கேற்கலாம். 3) கல்லூரி ID Card மற்றும் HOD Bonafide Certificate கட்டாயம். 4) கட்டணம் ரூ. 200/- (18% GST உட்பட). 5) On-spot பதிவு காலை 9:30 மணிக்கு முடியும். 6) நடுவர் தீர்ப்பே இறுதியானது."
+    },
+    "resp_dexus_documents_1": {
+      "id": "resp_dexus_documents_1",
+      "intentId": "dexus_documents",
+      "language": "en-IN",
+      "variation": "documents_1",
+      "text": "Mandatory On-Day Reporting Checklist (23 December 2026):\n1. Original College ID Card — mandatory for every participating student.\n2. Bonafide Certificate — signed by your respective Head of Department (HOD).\n3. Arrival Time — report on campus before 9:30 AM (on-spot registration closes at 9:30 AM; Team Name unlocks at 9:00 AM).\n4. Confirmation Details — keep your Registration ID (DX26-XXXXXX) and UPI Transaction Reference handy.\n5. Event Mobile Phones — bring at least 1 smartphone per team for Treasure Hunt QR scanning, and a personal mobile phone per team for Innovator Auction live bidding."
+    },
+    "resp_dexus_documents_ta_1": {
+      "id": "resp_dexus_documents_ta_1",
+      "intentId": "dexus_documents",
+      "language": "ta-IN",
+      "variation": "documents_ta_1",
+      "text": "நிகழ்வு நாளில் கட்டாயம் கொண்டு வர வேண்டியவை: 1) அனைத்து மாணவர்களின் Original College ID Card, 2) HOD கையொப்பமிட்ட Bonafide Certificate, 3) DX26-XXXXXX பதிவு எண் & UPI Reference, 4) காலை 9:30 மணிக்குள் கல்லூரிக்கு வர வேண்டும்."
+    },
+    "resp_dexus_committee_1": {
+      "id": "resp_dexus_committee_1",
+      "intentId": "dexus_committee",
+      "language": "en-IN",
+      "variation": "committee_1",
+      "text": "DEXUS 2K26 Organizing Committee — Dept. of Data Science, ANJAC:\n• Patron: Thiru. V. AYYAN KODISWARAN, B.Tech. (Correspondent)\n• President: Dr. C. ASHOK, M.P.Ed., M.Phil., D.Y.Ed., Ph.D. (Principal)\n• Convener: Dr. V. JAYA KUMAR, M.Sc., M.Phil., M.B.A., Ph.D. (Head of the Department)\n• Organizing Secretaries: Dr. S. VIMALAJENIFER, M.Sc., M.Phil., Ph.D. & Ms. C. ABIRAMI, M.Sc., NET.\n• Organizing Members: Ms. P. SATHIYA, M.C.A., NET.; Mrs. S. MUTHU SELVI, M.C.A.; Mrs. R. KIRUTHIKA, M.Sc.; Dr. G. SANGEETHA, M.Sc., M.Phil., Ph.D.\n• Student Representatives (8):\n  - I B.Sc DS: V. Lokesh, G. Siva Dharshini\n  - II B.Sc DS: S. Manoj Kumar, K. Sri Sahana\n  - I M.Sc DS: S. Swetha, P. Anusiya\n  - II M.Sc DS: B. Selvamuthu Kumar, B. Durga Devi"
+    },
+    "resp_dexus_contact_1": {
+      "id": "resp_dexus_contact_1",
+      "intentId": "dexus_contact",
+      "language": "en-IN",
+      "variation": "contact_1",
+      "text": "DEXUS 2K26 Official Contact & Help Desk:\n• Department Email: datascience2025anjac@gmail.com\n• Query Phone Numbers: 8838776711 / 7904907825\n• Venue Address: Department of Data Science, Ayya Nadar Janaki Ammal College (ANJAC), Sivakasi - 626124, Tamil Nadu\n• Note on Social Handles: The website displays @dexus2k26_anjac / Dept. of Data Science — ANJAC as placeholder handles only; please use the email or phone numbers above for official queries."
+    },
+    "resp_dexus_contact_ta_1": {
+      "id": "resp_dexus_contact_ta_1",
+      "intentId": "dexus_contact",
+      "language": "ta-IN",
+      "variation": "contact_ta_1",
+      "text": "DEXUS 2K26 தொடர்பு விவரங்கள்: மின்னஞ்சல் datascience2025anjac@gmail.com | தொலைபேசி எண்கள்: 8838776711 / 7904907825 | இடம்: Data Science துறை, ANJAC கல்லூரி, சிவகாசி - 626124."
+    },
+    "resp_dexus_not_specified_1": {
+      "id": "resp_dexus_not_specified_1",
+      "intentId": "dexus_not_specified",
+      "language": "en-IN",
+      "variation": "not_specified_1",
+      "text": "To stay strictly accurate, these 5 details are NOT specified in the official DEXUS 2K26 guide/website:\n1. Cash Prize / Award Amounts (only E-Certificates for winners, runners, and participants are confirmed).\n2. Detailed Hour-by-Hour Event Schedule (only date 23 Dec 2026, Team Name reveal at 9:00 AM, and 9:30 AM on-spot cutoff are stated).\n3. Evaluation Criteria / Scoring Rubrics (General Rule 9 states: Judges' decision will be final).\n4. Public Bank Account Number, Bank Name, and IFSC Code (UPI ID sathiyapalaniselvam1010-1@okaxis is provided; bank fields are configured in Admin Settings).\n5. AI Director Pre-Submission Upload Link / Email (only the 20.12.2026 deadline is stated).\nPlease contact the organizing desk at 8838776711 / 7904907825 or datascience2025anjac@gmail.com for any of these details."
+    },
+    "resp_dexus_events_all_1": {
+      "id": "resp_dexus_events_all_1",
+      "intentId": "dexus_events_all",
+      "language": "en-IN",
+      "variation": "events_all_1",
+      "text": "DEXUS 2K26 features 7 Intercollegiate Events (4 Technical & 3 Non-Technical):\nTechnical Events (4):\n1. E1: PYTHON CLASH (Software Contest) — Individual (1) · 1 Hour · LeetCode-style Python-only coding in provided editor.\n2. E2: HUMAN VS AI (Think Beyond AI) — Individual (1) · 1 Hour (15 mins writing) · Real-world scenario + 2 AI points; beat AI with original points + Judges Q&A.\n3. E4: PROMPT WARS (AI Prompting) — Team of 2 · 2 Rounds (15 mins each) · Round 1 Prompt Snippet, Round 2 Reverse Prompting.\n4. E7: AI DIRECTOR (AI Video Generation) — Individual (1) · Max 90s · Pre-submission by 20.12.2026 across 4 official video topics.\n\nNon-Technical Events (3):\n5. E3: TREASURE HUNT (Digital Detectives) — Team of 3 · Campus QR clue hunt (1 mobile phone per team).\n6. E5: PIXEL PERFECT (AI Image Generation) — Team of 2 · On-spot topic & style, any AI tool, 1 final image + prompt (no Photoshop/downloads).\n7. E6: INNOVATOR AUCTION (Tech Auction) — Team of 2–3 · Live mobile bidding for tech stack + solution presentation.\n\nAsk me about any specific event by name (like \"Python Clash\", \"Prompt Wars\", or \"AI Director\") for its complete rules!"
+    },
+    "resp_dexus_events_all_ta_1": {
+      "id": "resp_dexus_events_all_ta_1",
+      "intentId": "dexus_events_all",
+      "language": "ta-IN",
+      "variation": "events_all_ta_1",
+      "text": "DEXUS 2K26-ல் 7 நிகழ்வுகள் உள்ளன: Technical (4) — Python Clash (தனிநபர்), Human vs AI (தனிநபர்), Prompt Wars (2 பேர்), AI Director (தனிநபர், கடைசி தேதி 20.12.2026). Non-Technical (3) — Treasure Hunt (3 பேர்), Pixel Perfect (2 பேர்), Innovator Auction (2-3 பேர்). எந்த நிகழ்வின் முழு விவரம் வேண்டும் என்று கேளுங்கள்!"
+    },
+    "resp_event_python_clash_1": {
+      "id": "resp_event_python_clash_1",
+      "intentId": "event_python_clash",
+      "language": "en-IN",
+      "variation": "python_clash_1",
+      "text": "E1: PYTHON CLASH (Software Contest) — Technical: Programming & Algorithms\n• Team Size: Individual (1 participant)\n• Duration: 1 Hour\n• Challenge: LeetCode-style problem-solving challenges focusing on logical thinking and algorithmic coding.\n• Strict Rules:\n  - Programming Language: PYTHON ONLY.\n  - Environment: Participants must use the provided online coding editor and compiler.\n  - External coding environments are strictly prohibited."
+    },
+    "resp_event_human_vs_ai_1": {
+      "id": "resp_event_human_vs_ai_1",
+      "intentId": "event_human_vs_ai",
+      "language": "en-IN",
+      "variation": "human_vs_ai_1",
+      "text": "E2: HUMAN VS AI (THINK BEYOND AI) — Technical: Intelligence Face-Off\n• Tagline: \"AI Gives the Start. Humans Take It Further!\"\n• Team Size: Individual (1 participant)\n• Duration: 1 Hour Overall (15 Minutes Writing)\n• How It Works:\n  1. You receive a real-world or hypothetical problem scenario (e.g., \"What if there is no electricity for 30 days?\").\n  2. You are also given 2 AI-generated points as a starting base.\n  3. During the 15-minute writing phase, extend the solution with practical, realistic, original ideas—do NOT repeat or rephrase the 2 AI points.\n  4. Judges evaluate your reasoning through a Q&A round focusing on creativity and real-world practicality."
+    },
+    "resp_event_treasure_hunt_1": {
+      "id": "resp_event_treasure_hunt_1",
+      "intentId": "event_treasure_hunt",
+      "language": "en-IN",
+      "variation": "treasure_hunt_1",
+      "text": "E3: TREASURE HUNT (Digital Detectives) — Non-Technical: QR Clue Hunt & Mystery\n• Team Size: Team Event (3 members)\n• Format: Fast-paced team treasure hunt combining QR clue scanning with campus-wide mystery solving.\n• Gameplay: Teams scan QR codes hidden across campus clues, decode each hint, race across stations, and crack the final mystery.\n• Device Requirement: Bring a mobile phone for QR scanning (1 mobile phone per team is sufficient)."
+    },
+    "resp_event_prompt_wars_1": {
+      "id": "resp_event_prompt_wars_1",
+      "intentId": "event_prompt_wars",
+      "language": "en-IN",
+      "variation": "prompt_wars_1",
+      "text": "E4: PROMPT WARS (AI Prompting) — Technical: Generative AI Engineering\n• Team Size: Team Event (2 members)\n• Total Structure: 2 Rounds · 15 Minutes Each\n  - Round 1 — Prompt Snippet (15 mins): Craft a clear, effective AI prompt tailored to a given real-world scenario or use case.\n  - Round 2 — Reverse Prompting (15 mins): Inspect a given AI-generated image and recreate a closely matching image through precision prompt engineering."
+    },
+    "resp_event_pixel_perfect_1": {
+      "id": "resp_event_pixel_perfect_1",
+      "intentId": "event_pixel_perfect",
+      "language": "en-IN",
+      "variation": "pixel_perfect_1",
+      "text": "E5: PIXEL PERFECT (AI Image Generation) — Non-Technical: AI Image Generation\n• Team Size: Team Event (2 members)\n• Challenge: A topic and artistic style are announced on the spot; teams generate creative artwork matching both.\n• Allowed Tools: Any AI image-generation tool (ChatGPT, Gemini, Copilot, etc. — free or premium).\n• Submission: Submit 1 final image along with the exact AI prompt used.\n• Strict Prohibitions: Downloaded images, pre-existing images, and manual editing (such as Photoshop) are strictly prohibited. Judges' decision will be final."
+    },
+    "resp_event_innovator_auction_1": {
+      "id": "resp_event_innovator_auction_1",
+      "intentId": "event_innovator_auction",
+      "language": "en-IN",
+      "variation": "innovator_auction_1",
+      "text": "E6: INNOVATOR AUCTION (Tech Auction) — Non-Technical: Strategy & Tech Innovation\n• Team Size: Team Event (2–3 members)\n• Device Requirement: Personal mobile phone is required to access the official auction website and place live bids.\n• 4-Step Event Flow:\n  1. Problem Statement: Teams receive a challenge on the spot.\n  2. Technology Auction: Technologies are displayed on the main screen; teams bid live via their mobile phones to acquire tools.\n  3. Solution Planning: Design a practical, innovative solution using only your acquired technology stack.\n  4. Presentation: Pitch and explain your final solution to the judges."
+    },
+    "resp_event_ai_director_1": {
+      "id": "resp_event_ai_director_1",
+      "intentId": "event_ai_director",
+      "language": "en-IN",
+      "variation": "ai_director_1",
+      "text": "E7: AI DIRECTOR (AI Video Generation) — Technical: AI Video Creation\n• Team Size: Individual ONLY (1 participant)\n• Video Duration: Maximum 90 Seconds\n• Pre-Submission Deadline: 20.12.2026 (prior to the main event date on 23.12.2026)\n• 4 Official Video Topics (choose any 1):\n  1. \"Earth was Never Home.\"\n  2. \"The Last Human.\"\n  3. \"When AI Learned to Dream.\"\n  4. \"The Perfect World\"\n• Creation Rules: Generate an original AI video using AI tools; pre-existing videos or downloaded movie clips are strictly prohibited.\n• Upload Note: The exact upload portal link or email destination is not specified on the website—please contact 8838776711 / 7904907825 or datascience2025anjac@gmail.com."
     }
   }
 }

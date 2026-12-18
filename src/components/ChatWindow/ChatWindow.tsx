@@ -14,21 +14,26 @@ interface ChatWindowProps {
 }
 
 const QUICK_PROMPTS_EN = [
-  'Hello',
-  'Who are you?',
-  'What time is it?',
-  "What is today's date?",
-  'Tell me a joke',
-  'Motivate me',
+  'About DEXUS 2K26',
+  'List all 7 events',
+  'How to register',
+  'UPI payment details',
+  'General rules',
+  'Documents required',
+  'Python Clash',
+  'AI Director',
+  'Organizing committee',
+  'Contact details',
   'Help me',
 ];
 
 const QUICK_PROMPTS_TA = [
-  'வணக்கம்',
-  'நீ யார்?',
-  'நேரம் என்ன?',
-  'இன்றைய தேதி என்ன?',
-  'ஒரு ஜோக் சொல்லு',
+  'டெக்சஸ் என்றால் என்ன',
+  'என்ன நிகழ்வுகள் உள்ளன',
+  'எப்படி பதிவு செய்வது',
+  'பொது விதிகள்',
+  'என்ன ஆவணங்கள் வேண்டும்',
+  'தொடர்பு கொள்ள',
   'உதவி',
 ];
 

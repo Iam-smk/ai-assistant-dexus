@@ -1,4 +1,5 @@
 import type { ResponseEntry } from '../types/conversation';
+import { DEXUS_GUIDE_RESPONSES } from './dexusGuideResponses';
 
 export const DEFAULT_RESPONSES: ResponseEntry[] = [
   // Greeting Basic
@@ -127,21 +128,21 @@ export const DEFAULT_RESPONSES: ResponseEntry[] = [
   {
     id: 'resp_intro_cap_1',
     intentId: 'intro_capabilities',
-    text: 'I can greet you, introduce myself, tell you the live time and date, share jokes, motivation, or fun facts, and guide you through supported commands.',
+    text: 'I am your DEXUS 2K26 Intercollegiate Guide and rule-based voice assistant! I can explain all 7 DEXUS events (Python Clash, Human vs AI, Treasure Hunt, Prompt Wars, Pixel Perfect, Innovator Auction, AI Director), registration & UPI payment steps, eligibility, mandatory documents, committee & contacts—plus tell live time/date and share jokes or motivation.',
     language: 'en-IN',
     variation: 'cap_1',
   },
   {
     id: 'resp_intro_cap_2',
     intentId: 'intro_capabilities',
-    text: 'Using predefined conversation rules, I handle greetings, general chat, live clock and calendar queries, help menus, and lighthearted small talk. Would you like to hear a list of commands?',
+    text: 'Using predefined conversation rules (no LLM), I guide participants completely on DEXUS 2K26 at ANJAC Sivakasi—event rules, team sizes, deadlines, Rs. 200/- fee & UPI flow, Bonafide/ID checklist—and also handle greetings, live clock/calendar queries, and small talk. Would you like to hear all 7 events or how to register?',
     language: 'en-IN',
     variation: 'cap_2',
   },
   {
     id: 'resp_intro_cap_ta_1',
     intentId: 'intro_capabilities',
-    text: 'நான் உங்களை வரவேற்கவும், நேரம் மற்றும் தேதியைச் சொல்லவும், நகைச்சுவை மற்றும் ஊக்கமளிக்கும் வரிகளைப் பகிரவும், சாதாரண உரையாடல் நடத்தவும் முடியும்.',
+    text: 'நான் DEXUS 2K26 கல்லூரிகளுக்கு இடையேயான விழாவின் முழு வழிகாட்டி மற்றும் விதி அடிப்படையிலான குரல் உதவியாளர். 7 நிகழ்வுகள், பதிவு முறை, கட்டணம், விதிகள், மற்றும் நேரம்/தேதி, நகைச்சுவை போன்றவற்றில் உதவ முடியும்.',
     language: 'ta-IN',
     variation: 'tamil_1',
   },
@@ -367,14 +368,16 @@ export const DEFAULT_RESPONSES: ResponseEntry[] = [
   {
     id: 'resp_help_1',
     intentId: 'help_commands',
-    text: 'Here is what you can ask me: Greetings ("Hello", "Good morning"), Introduction ("Who are you?", "What can you do?"), Time & Date ("What time is it?", "Today\'s date", "What day is today?"), Small Talk ("Tell me a joke", "Motivate me", "Fun fact"), and General chat ("How are you?", "Thank you", "Goodbye").',
+    text: `Here is everything you can ask me:
+• DEXUS 2K26 Guide: "About DEXUS 2K26", "List all 7 events", specific events ("Python Clash", "Human vs AI", "Treasure Hunt", "Prompt Wars", "Pixel Perfect", "Innovator Auction", "AI Director"), "How to register", "UPI payment details", "Eligibility", "General rules", "Documents required", "Organizing committee", "Contact details", and "Cash prize / what is not specified".
+• Everyday Voice Commands: Greetings ("Hello"), Time & Date ("What time is it?", "Today's date"), and Small Talk ("Tell me a joke", "Motivate me", "Fun fact").`,
     language: 'en-IN',
     variation: 'help_1',
   },
   {
     id: 'resp_help_ta_1',
     intentId: 'help_commands',
-    text: 'நீங்கள் என்னிடம் வணக்கம், நான் யார், நேரம் என்ன, இன்றைய தேதி, நகைச்சுவை, மற்றும் ஊக்கமளிக்கும் வரிகள் போன்றவற்றைக் கேட்கலாம்.',
+    text: 'நீங்கள் என்னிடம் "DEXUS என்றால் என்ன?", "நிகழ்வுகள்", "பதிவு முறை", "விதிகள்", "ஆவணங்கள்", "தொடர்பு" மற்றும் நேரம், தேதி, நகைச்சுவை போன்றவற்றைக் கேட்கலாம்.',
     language: 'ta-IN',
     variation: 'tamil_1',
   },
@@ -525,4 +528,5 @@ export const DEFAULT_RESPONSES: ResponseEntry[] = [
     language: 'en-IN',
     variation: 'comp_2',
   },
+  ...DEXUS_GUIDE_RESPONSES,
 ];

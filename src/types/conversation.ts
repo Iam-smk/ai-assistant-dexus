@@ -5,6 +5,11 @@ export type IntentCategory =
   | 'time_date'
   | 'help'
   | 'small_talk'
+  | 'symposium'
+  | 'event'
+  | 'registration'
+  | 'rules'
+  | 'contact'
   | 'unknown';
 
 export type ConversationState =

@@ -1,4 +1,5 @@
 import type { IntentDefinition } from '../types/conversation';
+import { DEXUS_GUIDE_INTENTS } from './dexusGuideIntents';
 
 export const DEFAULT_INTENTS: IntentDefinition[] = [
   // A. Greetings
@@ -511,4 +512,5 @@ export const DEFAULT_INTENTS: IntentDefinition[] = [
     enabled: true,
     minConfidence: 0.5,
   },
+  ...DEXUS_GUIDE_INTENTS,
 ];

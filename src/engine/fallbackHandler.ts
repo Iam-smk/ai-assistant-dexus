@@ -25,14 +25,14 @@ const OUT_OF_SCOPE_PATTERNS: ReadonlyArray<{
 ];
 
 const GENERAL_FALLBACKS_EN = [
-  "I'm sorry, I couldn't understand that. Could you try saying it in a different way?",
-  "I didn't quite catch a supported command there. Try saying 'help' or asking for the time, date, or a joke.",
-  "I'm only able to respond to predefined commands like greetings, time, date, help, and small talk. Could you rephrase that?",
+  "I'm sorry, I couldn't understand that. You can ask me about DEXUS 2K26 events, registration steps, fees, eligibility, rules, committee, or contacts—or try saying 'help'.",
+  "I didn't quite catch a supported command there. Try asking 'List all events', 'How to register for DEXUS?', 'Event rules', or 'What time is it?'.",
+  "I'm a rule-based assistant for general voice commands and the complete DEXUS 2K26 Intercollegiate Guide. Could you rephrase your question?",
 ];
 
 const GENERAL_FALLBACKS_TA = [
-  'மன்னிக்கவும், நீங்கள் கூறியதை என்னால் புரிந்துகொள்ள முடியவில்லை. வேறு விதமாகக் கூற முடியுமா?',
-  'என்னால் வரையறுக்கப்பட்ட கட்டளைகளுக்கு மட்டுமே பதிலளிக்க முடியும். "உதவி" என்று கேட்டு பாருங்கள்.',
+  'மன்னிக்கவும், நீங்கள் கூறியதை என்னால் புரிந்துகொள்ள முடியவில்லை. DEXUS 2K26 நிகழ்வுகள், பதிவு முறை, விதிகள், அல்லது "உதவி" என்று கேட்டுப் பாருங்கள்.',
+  'என்னால் வரையறுக்கப்பட்ட கட்டளைகள் மற்றும் DEXUS 2K26 வழிகாட்டி தகவல்களுக்கு மட்டுமே பதிலளிக்க முடியும். "உதவி" என்று கேட்டு பாருங்கள்.',
 ];
 
 export function handleFallback(

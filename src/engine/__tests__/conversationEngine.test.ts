@@ -124,4 +124,107 @@ describe('Rule-based Conversation Engine', () => {
     expect(taTime.intentId).toBe('datetime_time');
     expect(taTime.responseId).toBe('resp_time_ta_1');
   });
+
+  it('guides completely on DEXUS 2K26 overview, date, fee, lunch, and eligibility', () => {
+    const overview = runTurn('Tell me about DEXUS 2K26');
+    expect(overview.intentId).toBe('dexus_overview');
+    expect(overview.responseText).toContain('Ayya Nadar Janaki Ammal College');
+    expect(overview.responseText).toContain('NIRF 2025');
+
+    const schedule = runTurn('What is the date of DEXUS?', overview.updatedContext);
+    expect(schedule.intentId).toBe('dexus_schedule_fee');
+    expect(schedule.responseText).toContain('23 December 2026');
+    expect(schedule.responseText).toContain('9:30 AM');
+
+    const lunch = runTurn('Is lunch provided at the event?', schedule.updatedContext);
+    expect(lunch.intentId).toBe('dexus_schedule_fee');
+    expect(lunch.responseText).toContain('Lunch will be provided');
+
+    const eligibility = runTurn('Can UG and PG combine into one team?');
+    expect(eligibility.intentId).toBe('dexus_eligibility');
+    expect(eligibility.responseText).toContain('BCA & MCA');
+    expect(eligibility.responseText).toContain('One student can participate in only one event');
+  });
+
+  it('guides on registration steps, UPI payment, rules, documents, committee, and contacts', () => {
+    const reg = runTurn('How do I register for DEXUS?');
+    expect(reg.intentId).toBe('dexus_registration');
+    expect(reg.responseText).toContain('My Pass');
+    expect(reg.responseText).toContain('DX26-XXXXXX');
+
+    const pay = runTurn('What is the official UPI ID?', reg.updatedContext);
+    expect(pay.intentId).toBe('dexus_payment');
+    expect(pay.responseText).toContain('sathiyapalaniselvam1010-1@okaxis');
+
+    const rules = runTurn('What are the general rules?');
+    expect(rules.intentId).toBe('dexus_rules');
+    expect(rules.responseText).toContain('10. E-Certificate');
+
+    const docs = runTurn('What documents should I bring?');
+    expect(docs.intentId).toBe('dexus_documents');
+    expect(docs.responseText).toContain('Bonafide Certificate');
+    expect(docs.responseText).toContain('Original College ID Card');
+
+    const committee = runTurn('Who are the organizing committee members?');
+    expect(committee.intentId).toBe('dexus_committee');
+    expect(committee.responseText).toContain('Dr. V. JAYA KUMAR');
+    expect(committee.responseText).toContain('V. Lokesh');
+
+    const contact = runTurn('What is the contact phone number?');
+    expect(contact.intentId).toBe('dexus_contact');
+    expect(contact.responseText).toContain('datascience2025anjac@gmail.com');
+    expect(contact.responseText).toContain('8838776711');
+  });
+
+  it('lists all 7 events and gives detailed rules for every specific event', () => {
+    const allEvents = runTurn('List all 7 events');
+    expect(allEvents.intentId).toBe('dexus_events_all');
+    expect(allEvents.responseText).toContain('PYTHON CLASH');
+    expect(allEvents.responseText).toContain('AI DIRECTOR');
+
+    const e1 = runTurn('Tell me about Python Clash', allEvents.updatedContext);
+    expect(e1.intentId).toBe('event_python_clash');
+    expect(e1.responseText).toContain('PYTHON ONLY');
+
+    const e2 = runTurn('Human versus AI rules', e1.updatedContext);
+    expect(e2.intentId).toBe('event_human_vs_ai');
+    expect(e2.responseText).toContain('15 Minutes Writing');
+
+    const e3 = runTurn('How does Treasure Hunt work?');
+    expect(e3.intentId).toBe('event_treasure_hunt');
+    expect(e3.responseText).toContain('3 members');
+
+    const e4 = runTurn('Prompt Wars details');
+    expect(e4.intentId).toBe('event_prompt_wars');
+    expect(e4.responseText).toContain('Reverse Prompting');
+
+    const e5 = runTurn('Rules for Pixel Perfect');
+    expect(e5.intentId).toBe('event_pixel_perfect');
+    expect(e5.responseText).toContain('Photoshop');
+
+    const e6 = runTurn('Tell me about Innovator Auction');
+    expect(e6.intentId).toBe('event_innovator_auction');
+    expect(e6.responseText).toContain('2–3 members');
+
+    const e7 = runTurn('What are the official AI Director topics?');
+    expect(e7.intentId).toBe('event_ai_director');
+    expect(e7.responseText).toContain('20.12.2026');
+    expect(e7.responseText).toContain('When AI Learned to Dream.');
+  });
+
+  it('handles unpublished website details honestly without fabricating answers', () => {
+    const prize = runTurn('What is the cash prize amount?');
+    expect(prize.intentId).toBe('dexus_not_specified');
+    expect(prize.responseText).toContain('NOT specified');
+    expect(prize.responseText).toContain('8838776711');
+
+    const rubric = runTurn('What is the scoring rubric?');
+    expect(rubric.intentId).toBe('dexus_not_specified');
+  });
+
+  it('supports Tamil queries for DEXUS 2K26 guidance', () => {
+    const taEvents = runTurn('என்ன நிகழ்வுகள் உள்ளன', createInitialContext(), 'ta-IN');
+    expect(taEvents.intentId).toBe('dexus_events_all');
+    expect(taEvents.responseId).toBe('resp_dexus_events_all_ta_1');
+  });
 });
