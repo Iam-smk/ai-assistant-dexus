@@ -1,0 +1,1291 @@
+{
+  "assistant_config": {
+    "default": {
+      "id": "default",
+      "assistantName": "Dexus",
+      "welcomeMessage": "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+      "welcomeMessagesByLanguage": {
+        "en-IN": "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+        "en-US": "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+        "en-GB": "Hello! Welcome. I'm Dexus, your voice assistant. How can I help you today?",
+        "ta-IN": "வணக்கம்! நல்வரவு. நான் டெக்சஸ், உங்கள் குரல் உதவியாளர். இன்று நான் உங்களுக்கு எப்படி உதவலாம்?"
+      },
+      "defaultLanguage": "en-IN",
+      "voiceSettings": {
+        "rate": 1,
+        "pitch": 1,
+        "volume": 1,
+        "autoSpeak": true,
+        "muted": false
+      },
+      "personality": {
+        "tone": "friendly",
+        "tagline": "Deterministic Rule-Based Voice Assistant"
+      },
+      "features": {
+        "voiceInputEnabled": true,
+        "voiceOutputEnabled": true,
+        "tamilSupportEnabled": true,
+        "smallTalkEnabled": true,
+        "timeDateEnabled": true
+      }
+    }
+  },
+  "intents": {
+    "greeting_basic": {
+      "id": "greeting_basic",
+      "name": "Basic Greeting",
+      "category": "greeting",
+      "keywords": [
+        "hi",
+        "hello",
+        "hey",
+        "hiya",
+        "howdy",
+        "namaste",
+        "vanakkam",
+        "வணக்கம்"
+      ],
+      "alternativePhrases": [
+        "hi there",
+        "hello there",
+        "hey assistant",
+        "hello dexus",
+        "hi dexus",
+        "hey dexus",
+        "greetings"
+      ],
+      "patterns": [
+        "^(hi|hello|hey|hiya|howdy|namaste|vanakkam)(\\s+there|\\s+dexus|\\s+assistant)?$"
+      ],
+      "priority": 90,
+      "enabled": true,
+      "followUpIntents": [
+        "general_how_are_you",
+        "help_commands",
+        "intro_capabilities"
+      ],
+      "minConfidence": 0.45
+    },
+    "greeting_morning": {
+      "id": "greeting_morning",
+      "name": "Morning Greeting",
+      "category": "greeting",
+      "keywords": [
+        "morning",
+        "காலை வணக்கம்"
+      ],
+      "alternativePhrases": [
+        "good morning",
+        "very good morning",
+        "morning dexus"
+      ],
+      "patterns": [
+        "\\bgood\\s+morning\\b"
+      ],
+      "priority": 95,
+      "enabled": true,
+      "followUpIntents": [
+        "datetime_time",
+        "datetime_date",
+        "smalltalk_motivation"
+      ],
+      "minConfidence": 0.5
+    },
+    "greeting_afternoon": {
+      "id": "greeting_afternoon",
+      "name": "Afternoon Greeting",
+      "category": "greeting",
+      "keywords": [
+        "afternoon",
+        "மதிய வணக்கம்"
+      ],
+      "alternativePhrases": [
+        "good afternoon",
+        "afternoon dexus"
+      ],
+      "patterns": [
+        "\\bgood\\s+afternoon\\b"
+      ],
+      "priority": 95,
+      "enabled": true,
+      "followUpIntents": [
+        "datetime_time",
+        "help_commands"
+      ],
+      "minConfidence": 0.5
+    },
+    "greeting_evening": {
+      "id": "greeting_evening",
+      "name": "Evening Greeting",
+      "category": "greeting",
+      "keywords": [
+        "evening",
+        "மாலை வணக்கம்"
+      ],
+      "alternativePhrases": [
+        "good evening",
+        "evening dexus"
+      ],
+      "patterns": [
+        "\\bgood\\s+evening\\b"
+      ],
+      "priority": 95,
+      "enabled": true,
+      "followUpIntents": [
+        "smalltalk_joke",
+        "help_commands"
+      ],
+      "minConfidence": 0.5
+    },
+    "intro_identity": {
+      "id": "intro_identity",
+      "name": "Assistant Identity",
+      "category": "introduction",
+      "keywords": [
+        "who",
+        "name",
+        "introduce",
+        "yourself",
+        "identity",
+        "யார்",
+        "பெயர்"
+      ],
+      "alternativePhrases": [
+        "who are you",
+        "what are you",
+        "what is your name",
+        "whats your name",
+        "introduce yourself",
+        "tell me about yourself",
+        "your name",
+        "உன் பெயர் என்ன",
+        "நீ யார்"
+      ],
+      "patterns": [
+        "\\b(who|what)\\s+are\\s+you\\b",
+        "\\byour\\s+name\\b",
+        "\\bintroduce\\s+yourself\\b"
+      ],
+      "priority": 92,
+      "enabled": true,
+      "followUpIntents": [
+        "intro_capabilities",
+        "help_commands"
+      ],
+      "minConfidence": 0.45
+    },
+    "intro_capabilities": {
+      "id": "intro_capabilities",
+      "name": "Assistant Capabilities",
+      "category": "introduction",
+      "keywords": [
+        "do",
+        "capabilities",
+        "purpose",
+        "abilities",
+        "செய்ய",
+        "முடியும்"
+      ],
+      "alternativePhrases": [
+        "what can you do",
+        "what do you do",
+        "how do you work",
+        "are you an ai",
+        "do you use llm",
+        "what are you capable of",
+        "என்ன செய்ய முடியும்"
+      ],
+      "patterns": [
+        "\\bwhat\\s+can\\s+you\\s+do\\b",
+        "\\bwhat\\s+do\\s+you\\s+do\\b",
+        "\\bhow\\s+do\\s+you\\s+work\\b"
+      ],
+      "priority": 90,
+      "enabled": true,
+      "followUpIntents": [
+        "help_commands",
+        "smalltalk_joke",
+        "datetime_time"
+      ],
+      "minConfidence": 0.45
+    },
+    "general_how_are_you": {
+      "id": "general_how_are_you",
+      "name": "How Are You",
+      "category": "general",
+      "keywords": [
+        "how",
+        "doing",
+        "feeling",
+        "எப்படி"
+      ],
+      "alternativePhrases": [
+        "how are you",
+        "how are you doing",
+        "how is it going",
+        "hows it going",
+        "how do you do",
+        "are you okay",
+        "எப்படி இருக்கிறீர்கள்"
+      ],
+      "patterns": [
+        "\\bhow\\s+(are\\s+you|is\\s+it\\s+going|do\\s+you\\s+do)\\b"
+      ],
+      "priority": 88,
+      "enabled": true,
+      "followUpIntents": [
+        "help_commands",
+        "smalltalk_joke"
+      ],
+      "minConfidence": 0.48
+    },
+    "general_what_doing": {
+      "id": "general_what_doing",
+      "name": "What Are You Doing",
+      "category": "general",
+      "keywords": [
+        "doing",
+        "busy",
+        "up"
+      ],
+      "alternativePhrases": [
+        "what are you doing",
+        "what are you up to",
+        "whats up",
+        "what is up"
+      ],
+      "patterns": [
+        "\\bwhat\\s+are\\s+you\\s+(doing|up\\s+to)\\b",
+        "^what\\s+is\\s+up$"
+      ],
+      "priority": 85,
+      "enabled": true,
+      "minConfidence": 0.5
+    },
+    "general_are_you_there": {
+      "id": "general_are_you_there",
+      "name": "Presence Check",
+      "category": "general",
+      "keywords": [
+        "there",
+        "listening",
+        "awake",
+        "hear",
+        "ready"
+      ],
+      "alternativePhrases": [
+        "are you there",
+        "are you listening",
+        "can you hear me",
+        "are you awake",
+        "are you ready",
+        "hello are you there"
+      ],
+      "patterns": [
+        "\\b(are\\s+you\\s+(there|listening|awake|ready)|can\\s+you\\s+hear\\s+me)\\b"
+      ],
+      "priority": 87,
+      "enabled": true,
+      "minConfidence": 0.5
+    },
+    "general_nice_to_meet": {
+      "id": "general_nice_to_meet",
+      "name": "Nice To Meet You",
+      "category": "general",
+      "keywords": [
+        "nice",
+        "glad",
+        "pleased",
+        "meet"
+      ],
+      "alternativePhrases": [
+        "nice to meet you",
+        "glad to meet you",
+        "pleased to meet you",
+        "good to meet you",
+        "nice talking to you"
+      ],
+      "patterns": [
+        "\\b(nice|glad|pleased|good)\\s+to\\s+(meet|talk\\s+to)\\s+you\\b"
+      ],
+      "priority": 86,
+      "enabled": true,
+      "minConfidence": 0.5
+    },
+    "general_thank_you": {
+      "id": "general_thank_you",
+      "name": "Gratitude",
+      "category": "general",
+      "keywords": [
+        "thank",
+        "thanks",
+        "appreciate",
+        "grateful",
+        "நன்றி"
+      ],
+      "alternativePhrases": [
+        "thank you",
+        "thank you very much",
+        "thanks a lot",
+        "thanks",
+        "much appreciated",
+        "thank you so much",
+        "நன்றி"
+      ],
+      "patterns": [
+        "\\b(thank\\s+you|thanks|appreciate\\s+it)\\b"
+      ],
+      "priority": 92,
+      "enabled": true,
+      "minConfidence": 0.45
+    },
+    "general_good_night": {
+      "id": "general_good_night",
+      "name": "Good Night",
+      "category": "general",
+      "keywords": [
+        "night",
+        "sleep",
+        "bedtime",
+        "இரவு"
+      ],
+      "alternativePhrases": [
+        "good night",
+        "goodnight",
+        "sweet dreams",
+        "sleep well"
+      ],
+      "patterns": [
+        "\\bgood\\s*night\\b",
+        "\\bsweet\\s+dreams\\b"
+      ],
+      "priority": 93,
+      "enabled": true,
+      "minConfidence": 0.5
+    },
+    "general_goodbye": {
+      "id": "general_goodbye",
+      "name": "Farewell",
+      "category": "general",
+      "keywords": [
+        "bye",
+        "goodbye",
+        "farewell",
+        "later",
+        "வருகிறேன்"
+      ],
+      "alternativePhrases": [
+        "goodbye",
+        "bye",
+        "bye bye",
+        "see you later",
+        "see you soon",
+        "talk to you later",
+        "catch you later",
+        "have a nice day",
+        "போய் வருகிறேன்"
+      ],
+      "patterns": [
+        "\\b(good\\s*bye|bye(\\s+bye)?|see\\s+you\\s+(later|soon)|talk\\s+to\\s+you\\s+later)\\b"
+      ],
+      "priority": 92,
+      "enabled": true,
+      "minConfidence": 0.45
+    },
+    "general_affirmative": {
+      "id": "general_affirmative",
+      "name": "Follow-Up Affirmative",
+      "category": "general",
+      "keywords": [
+        "yes",
+        "yeah",
+        "yep",
+        "sure",
+        "okay",
+        "ok",
+        "please",
+        "ஆம்",
+        "சரி"
+      ],
+      "alternativePhrases": [
+        "yes please",
+        "sure thing",
+        "go ahead",
+        "okay sure",
+        "do it"
+      ],
+      "patterns": [
+        "^(yes|yeah|yep|sure|ok|okay|please|go\\s+ahead)$"
+      ],
+      "priority": 75,
+      "enabled": true,
+      "requiresContextIntents": [
+        "greeting_basic",
+        "greeting_morning",
+        "greeting_afternoon",
+        "greeting_evening",
+        "intro_identity",
+        "intro_capabilities",
+        "general_how_are_you",
+        "smalltalk_joke",
+        "smalltalk_joke_more",
+        "help_commands"
+      ],
+      "minConfidence": 0.5
+    },
+    "general_negative": {
+      "id": "general_negative",
+      "name": "Follow-Up Negative",
+      "category": "general",
+      "keywords": [
+        "no",
+        "nope",
+        "nah",
+        "stop",
+        "இல்லை",
+        "வேண்டாம்"
+      ],
+      "alternativePhrases": [
+        "no thanks",
+        "no thank you",
+        "not now",
+        "never mind",
+        "nothing else"
+      ],
+      "patterns": [
+        "^(no|nope|nah)(\\s+thanks|\\s+thank\\s+you)?$"
+      ],
+      "priority": 75,
+      "enabled": true,
+      "requiresContextIntents": [
+        "greeting_basic",
+        "intro_capabilities",
+        "general_how_are_you",
+        "smalltalk_joke",
+        "smalltalk_joke_more",
+        "help_commands"
+      ],
+      "minConfidence": 0.5
+    },
+    "datetime_time": {
+      "id": "datetime_time",
+      "name": "Current Time",
+      "category": "time_date",
+      "keywords": [
+        "time",
+        "clock",
+        "hour",
+        "நேரம்"
+      ],
+      "alternativePhrases": [
+        "what time is it",
+        "whats the time",
+        "what is the time",
+        "tell me the time",
+        "current time",
+        "time please",
+        "நேரம் என்ன",
+        "இப்போது மணி என்ன"
+      ],
+      "patterns": [
+        "\\b(what\\s+time\\s+is\\s+it|current\\s+time|tell\\s+me\\s+the\\s+time|the\\s+time)\\b"
+      ],
+      "priority": 95,
+      "enabled": true,
+      "followUpIntents": [
+        "datetime_date",
+        "datetime_day"
+      ],
+      "minConfidence": 0.48
+    },
+    "datetime_date": {
+      "id": "datetime_date",
+      "name": "Current Date",
+      "category": "time_date",
+      "keywords": [
+        "date",
+        "today",
+        "calendar",
+        "தேதி"
+      ],
+      "alternativePhrases": [
+        "what is todays date",
+        "what is the date today",
+        "todays date",
+        "tell me the date",
+        "current date",
+        "what date is it",
+        "இன்றைய தேதி என்ன"
+      ],
+      "patterns": [
+        "\\b(today\\s*s?\\s*date|current\\s+date|what\\s+(is\\s+the\\s+)?date)\\b"
+      ],
+      "priority": 95,
+      "enabled": true,
+      "followUpIntents": [
+        "datetime_day",
+        "datetime_tomorrow"
+      ],
+      "minConfidence": 0.48
+    },
+    "datetime_day": {
+      "id": "datetime_day",
+      "name": "Current Day",
+      "category": "time_date",
+      "keywords": [
+        "day",
+        "weekday",
+        "today",
+        "கிழமை"
+      ],
+      "alternativePhrases": [
+        "what day is today",
+        "what day is it",
+        "which day is today",
+        "what day of the week is it",
+        "today is what day",
+        "இன்று என்ன கிழமை"
+      ],
+      "patterns": [
+        "\\b(what|which)\\s+day\\s+(is\\s+(it|today)|of\\s+the\\s+week)\\b"
+      ],
+      "priority": 95,
+      "enabled": true,
+      "followUpIntents": [
+        "datetime_tomorrow",
+        "datetime_date"
+      ],
+      "minConfidence": 0.48
+    },
+    "datetime_tomorrow": {
+      "id": "datetime_tomorrow",
+      "name": "Tomorrow Date & Day",
+      "category": "time_date",
+      "keywords": [
+        "tomorrow",
+        "நாளை"
+      ],
+      "alternativePhrases": [
+        "what about tomorrow",
+        "what day is tomorrow",
+        "what is tomorrows date",
+        "tomorrow date",
+        "and tomorrow"
+      ],
+      "patterns": [
+        "\\b(what\\s+about\\s+tomorrow|tomorrow\\s*s?\\s*(date|day)|day\\s+is\\s+tomorrow)\\b"
+      ],
+      "priority": 92,
+      "enabled": true,
+      "minConfidence": 0.48
+    },
+    "help_commands": {
+      "id": "help_commands",
+      "name": "Help & Commands",
+      "category": "help",
+      "keywords": [
+        "help",
+        "commands",
+        "features",
+        "options",
+        "menu",
+        "guide",
+        "உதவி"
+      ],
+      "alternativePhrases": [
+        "help me",
+        "what can i ask you",
+        "what can i ask",
+        "show available commands",
+        "available commands",
+        "what are your features",
+        "show commands",
+        "list commands",
+        "என்ன கேட்கலாம்"
+      ],
+      "patterns": [
+        "\\bhelp(\\s+me)?\\b",
+        "\\b(available|show|list)\\s+(commands|features)\\b",
+        "\\bwhat\\s+can\\s+i\\s+ask\\b"
+      ],
+      "priority": 93,
+      "enabled": true,
+      "followUpIntents": [
+        "datetime_time",
+        "smalltalk_joke",
+        "smalltalk_motivation"
+      ],
+      "minConfidence": 0.45
+    },
+    "smalltalk_joke": {
+      "id": "smalltalk_joke",
+      "name": "Tell A Joke",
+      "category": "small_talk",
+      "keywords": [
+        "joke",
+        "funny",
+        "laugh",
+        "humor",
+        "comedy",
+        "நகைச்சுவை"
+      ],
+      "alternativePhrases": [
+        "tell me a joke",
+        "say something funny",
+        "make me laugh",
+        "do you know any jokes",
+        "tell a joke",
+        "give me a joke",
+        "ஒரு ஜோக் சொல்லு"
+      ],
+      "patterns": [
+        "\\b(tell\\s+(me\\s+)?a\\s+joke|make\\s+me\\s+laugh|something\\s+funny)\\b"
+      ],
+      "priority": 89,
+      "enabled": true,
+      "followUpIntents": [
+        "smalltalk_joke_more",
+        "general_affirmative"
+      ],
+      "minConfidence": 0.48
+    },
+    "smalltalk_joke_more": {
+      "id": "smalltalk_joke_more",
+      "name": "Another Joke Follow-Up",
+      "category": "small_talk",
+      "keywords": [
+        "another",
+        "more",
+        "again",
+        "next"
+      ],
+      "alternativePhrases": [
+        "another one",
+        "tell me another",
+        "one more",
+        "another joke",
+        "more jokes",
+        "tell me another one"
+      ],
+      "patterns": [
+        "\\b(another\\s+(one|joke)|one\\s+more|tell\\s+me\\s+another)\\b"
+      ],
+      "priority": 91,
+      "enabled": true,
+      "requiresContextIntents": [
+        "smalltalk_joke",
+        "smalltalk_joke_more"
+      ],
+      "followUpIntents": [
+        "smalltalk_joke_more"
+      ],
+      "minConfidence": 0.45
+    },
+    "smalltalk_motivation": {
+      "id": "smalltalk_motivation",
+      "name": "Motivational Quote",
+      "category": "small_talk",
+      "keywords": [
+        "motivate",
+        "motivation",
+        "inspire",
+        "inspiration",
+        "quote",
+        "encourage",
+        "ஊக்கம்"
+      ],
+      "alternativePhrases": [
+        "motivate me",
+        "inspire me",
+        "give me motivation",
+        "tell me a motivational quote",
+        "i need motivation",
+        "encourage me",
+        "say something inspiring"
+      ],
+      "patterns": [
+        "\\b(motivat(e|ion)|inspir(e|ation|ing)|motivational\\s+quote)\\b"
+      ],
+      "priority": 88,
+      "enabled": true,
+      "minConfidence": 0.48
+    },
+    "smalltalk_fun_fact": {
+      "id": "smalltalk_fun_fact",
+      "name": "Fun Fact",
+      "category": "small_talk",
+      "keywords": [
+        "fact",
+        "trivia",
+        "interesting",
+        "fun"
+      ],
+      "alternativePhrases": [
+        "tell me a fun fact",
+        "fun fact",
+        "tell me something interesting",
+        "share a fact",
+        "random fact",
+        "trivia"
+      ],
+      "patterns": [
+        "\\b(fun\\s+fact|something\\s+interesting|random\\s+fact|share\\s+a\\s+fact)\\b"
+      ],
+      "priority": 87,
+      "enabled": true,
+      "minConfidence": 0.48
+    },
+    "smalltalk_favorite_color": {
+      "id": "smalltalk_favorite_color",
+      "name": "Fun Question: Favorite Color",
+      "category": "small_talk",
+      "keywords": [
+        "color",
+        "colour",
+        "favorite",
+        "favourite"
+      ],
+      "alternativePhrases": [
+        "what is your favorite color",
+        "what is your favourite colour",
+        "do you have a favorite color"
+      ],
+      "patterns": [
+        "\\bfavou?rite\\s+colou?r\\b"
+      ],
+      "priority": 84,
+      "enabled": true,
+      "minConfidence": 0.55
+    },
+    "smalltalk_age": {
+      "id": "smalltalk_age",
+      "name": "Fun Question: Assistant Age",
+      "category": "small_talk",
+      "keywords": [
+        "old",
+        "age",
+        "birthday",
+        "born"
+      ],
+      "alternativePhrases": [
+        "how old are you",
+        "what is your age",
+        "when were you born"
+      ],
+      "patterns": [
+        "\\b(how\\s+old\\s+are\\s+you|your\\s+age|when\\s+were\\s+you\\s+born)\\b"
+      ],
+      "priority": 84,
+      "enabled": true,
+      "minConfidence": 0.55
+    },
+    "smalltalk_compliment": {
+      "id": "smalltalk_compliment",
+      "name": "Assistant Compliment",
+      "category": "small_talk",
+      "keywords": [
+        "awesome",
+        "great",
+        "smart",
+        "cool",
+        "amazing",
+        "helpful",
+        "brilliant"
+      ],
+      "alternativePhrases": [
+        "you are awesome",
+        "you are smart",
+        "you are helpful",
+        "good job",
+        "well done",
+        "nice voice",
+        "i like you"
+      ],
+      "patterns": [
+        "\\b(you\\s+are\\s+(awesome|great|smart|cool|amazing|helpful)|good\\s+job|well\\s+done)\\b"
+      ],
+      "priority": 82,
+      "enabled": true,
+      "minConfidence": 0.5
+    }
+  },
+  "responses": {
+    "resp_greet_1": {
+      "id": "resp_greet_1",
+      "intentId": "greeting_basic",
+      "text": "Hello! It's great to hear from you. How can I help you today?",
+      "language": "en-IN",
+      "variation": "friendly_1"
+    },
+    "resp_greet_2": {
+      "id": "resp_greet_2",
+      "intentId": "greeting_basic",
+      "text": "Hi there! I'm {{assistantName}}, ready whenever you are. Would you like to check the time, hear a joke, or see what I can do?",
+      "language": "en-IN",
+      "variation": "friendly_2"
+    },
+    "resp_greet_3": {
+      "id": "resp_greet_3",
+      "intentId": "greeting_basic",
+      "text": "Hey! Nice to connect with you. Ask me for the time, date, a joke, or say help to explore my commands.",
+      "language": "en-IN",
+      "variation": "friendly_3"
+    },
+    "resp_greet_ta_1": {
+      "id": "resp_greet_ta_1",
+      "intentId": "greeting_basic",
+      "text": "வணக்கம்! நான் {{assistantName}}. இன்று நான் உங்களுக்கு எப்படி உதவலாம்?",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_morning_1": {
+      "id": "resp_morning_1",
+      "intentId": "greeting_morning",
+      "text": "Good morning! Hope your day starts off wonderfully. It is currently {{time}}. How can I assist you?",
+      "language": "en-IN",
+      "variation": "morning_1"
+    },
+    "resp_morning_2": {
+      "id": "resp_morning_2",
+      "intentId": "greeting_morning",
+      "text": "A very good morning to you! Ready to help with the time, date, or a quick motivational boost.",
+      "language": "en-IN",
+      "variation": "morning_2"
+    },
+    "resp_morning_ta_1": {
+      "id": "resp_morning_ta_1",
+      "intentId": "greeting_morning",
+      "text": "இனிய காலை வணக்கம்! இப்போது நேரம் {{time}}. நான் உங்களுக்கு என்ன உதவ வேண்டும்?",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_afternoon_1": {
+      "id": "resp_afternoon_1",
+      "intentId": "greeting_afternoon",
+      "text": "Good afternoon! How is your day going so far? Let me know how I can help.",
+      "language": "en-IN",
+      "variation": "afternoon_1"
+    },
+    "resp_afternoon_2": {
+      "id": "resp_afternoon_2",
+      "intentId": "greeting_afternoon",
+      "text": "Good afternoon! It is {{time}} on {{day}}. What can I do for you?",
+      "language": "en-IN",
+      "variation": "afternoon_2"
+    },
+    "resp_afternoon_ta_1": {
+      "id": "resp_afternoon_ta_1",
+      "intentId": "greeting_afternoon",
+      "text": "இனிய மதிய வணக்கம்! நான் உங்களுக்கு எப்படி உதவலாம்?",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_evening_1": {
+      "id": "resp_evening_1",
+      "intentId": "greeting_evening",
+      "text": "Good evening! I hope you had a productive day. How can I assist you tonight?",
+      "language": "en-IN",
+      "variation": "evening_1"
+    },
+    "resp_evening_2": {
+      "id": "resp_evening_2",
+      "intentId": "greeting_evening",
+      "text": "Good evening! Feel free to ask for the time, date, a joke to unwind, or say help for all commands.",
+      "language": "en-IN",
+      "variation": "evening_2"
+    },
+    "resp_evening_ta_1": {
+      "id": "resp_evening_ta_1",
+      "intentId": "greeting_evening",
+      "text": "இனிய மாலை வணக்கம்! இன்று உங்களுக்கு நான் எவ்வாறு உதவலாம்?",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_intro_id_1": {
+      "id": "resp_intro_id_1",
+      "intentId": "intro_identity",
+      "text": "I'm {{assistantName}}, a voice-based assistant built with deterministic, rule-based conversation logic. You can talk to me using your microphone or type your messages.",
+      "language": "en-IN",
+      "variation": "identity_1"
+    },
+    "resp_intro_id_2": {
+      "id": "resp_intro_id_2",
+      "intentId": "intro_identity",
+      "text": "My name is {{assistantName}}. I run on predefined intent recognition and browser speech APIs—no external generative AI—so my responses are fast, predictable, and privacy-friendly.",
+      "language": "en-IN",
+      "variation": "identity_2"
+    },
+    "resp_intro_id_ta_1": {
+      "id": "resp_intro_id_ta_1",
+      "intentId": "intro_identity",
+      "text": "நான் {{assistantName}}, விதி அடிப்படையிலான குரல் உதவியாளர். நீங்கள் மைக்ரோஃபோன் அல்லது உரை மூலம் என்னுடன் பேசலாம்.",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_intro_cap_1": {
+      "id": "resp_intro_cap_1",
+      "intentId": "intro_capabilities",
+      "text": "I can greet you, introduce myself, tell you the live time and date, share jokes, motivation, or fun facts, and guide you through supported commands.",
+      "language": "en-IN",
+      "variation": "cap_1"
+    },
+    "resp_intro_cap_2": {
+      "id": "resp_intro_cap_2",
+      "intentId": "intro_capabilities",
+      "text": "Using predefined conversation rules, I handle greetings, general chat, live clock and calendar queries, help menus, and lighthearted small talk. Would you like to hear a list of commands?",
+      "language": "en-IN",
+      "variation": "cap_2"
+    },
+    "resp_intro_cap_ta_1": {
+      "id": "resp_intro_cap_ta_1",
+      "intentId": "intro_capabilities",
+      "text": "நான் உங்களை வரவேற்கவும், நேரம் மற்றும் தேதியைச் சொல்லவும், நகைச்சுவை மற்றும் ஊக்கமளிக்கும் வரிகளைப் பகிரவும், சாதாரண உரையாடல் நடத்தவும் முடியும்.",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_how_1": {
+      "id": "resp_how_1",
+      "intentId": "general_how_are_you",
+      "text": "I'm doing great, thank you for asking! All my conversation rules are running smoothly. How can I help you today?",
+      "language": "en-IN",
+      "variation": "how_1"
+    },
+    "resp_how_2": {
+      "id": "resp_how_2",
+      "intentId": "general_how_are_you",
+      "text": "I'm doing wonderfully and ready to listen! Would you like to check the time or hear something fun?",
+      "language": "en-IN",
+      "variation": "how_2"
+    },
+    "resp_how_ta_1": {
+      "id": "resp_how_ta_1",
+      "intentId": "general_how_are_you",
+      "text": "நான் நன்றாக இருக்கிறேன், கேட்டதற்கு நன்றி! உங்களுக்கு நான் என்ன உதவ வேண்டும்?",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_what_doing_1": {
+      "id": "resp_what_doing_1",
+      "intentId": "general_what_doing",
+      "text": "I'm right here listening and waiting for your next command! Ask me for the time, date, or a quick joke anytime.",
+      "language": "en-IN",
+      "variation": "doing_1"
+    },
+    "resp_what_doing_2": {
+      "id": "resp_what_doing_2",
+      "intentId": "general_what_doing",
+      "text": "Just keeping my voice synthesizer warmed up and ready to assist you.",
+      "language": "en-IN",
+      "variation": "doing_2"
+    },
+    "resp_there_1": {
+      "id": "resp_there_1",
+      "intentId": "general_are_you_there",
+      "text": "Yes, I'm right here and listening! What would you like to do?",
+      "language": "en-IN",
+      "variation": "there_1"
+    },
+    "resp_there_2": {
+      "id": "resp_there_2",
+      "intentId": "general_are_you_there",
+      "text": "Loud and clear! I am active and ready for your command.",
+      "language": "en-IN",
+      "variation": "there_2"
+    },
+    "resp_meet_1": {
+      "id": "resp_meet_1",
+      "intentId": "general_nice_to_meet",
+      "text": "It's very nice to meet you too! I'm glad to be your voice assistant today.",
+      "language": "en-IN",
+      "variation": "meet_1"
+    },
+    "resp_meet_2": {
+      "id": "resp_meet_2",
+      "intentId": "general_nice_to_meet",
+      "text": "The pleasure is all mine! Feel free to ask me anything from my supported commands.",
+      "language": "en-IN",
+      "variation": "meet_2"
+    },
+    "resp_thanks_1": {
+      "id": "resp_thanks_1",
+      "intentId": "general_thank_you",
+      "text": "You're welcome! I'm always ready to help.",
+      "language": "en-IN",
+      "variation": "thanks_1"
+    },
+    "resp_thanks_2": {
+      "id": "resp_thanks_2",
+      "intentId": "general_thank_you",
+      "text": "My pleasure! Let me know anytime you need anything else.",
+      "language": "en-IN",
+      "variation": "thanks_2"
+    },
+    "resp_thanks_ta_1": {
+      "id": "resp_thanks_ta_1",
+      "intentId": "general_thank_you",
+      "text": "மகிழ்ச்சி! எப்போது வேண்டுமானாலும் என்னிடம் கேட்கலாம்.",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_night_1": {
+      "id": "resp_night_1",
+      "intentId": "general_good_night",
+      "text": "Good night! Rest well, and feel free to talk to me again tomorrow.",
+      "language": "en-IN",
+      "variation": "night_1"
+    },
+    "resp_night_2": {
+      "id": "resp_night_2",
+      "intentId": "general_good_night",
+      "text": "Wishing you a peaceful night and sweet dreams! Goodbye for now.",
+      "language": "en-IN",
+      "variation": "night_2"
+    },
+    "resp_bye_1": {
+      "id": "resp_bye_1",
+      "intentId": "general_goodbye",
+      "text": "Goodbye! Have a wonderful rest of your day. Come back anytime you need me.",
+      "language": "en-IN",
+      "variation": "bye_1"
+    },
+    "resp_bye_2": {
+      "id": "resp_bye_2",
+      "intentId": "general_goodbye",
+      "text": "See you later! Thanks for chatting with {{assistantName}}.",
+      "language": "en-IN",
+      "variation": "bye_2"
+    },
+    "resp_bye_ta_1": {
+      "id": "resp_bye_ta_1",
+      "intentId": "general_goodbye",
+      "text": "போய் வாருங்கள்! மீண்டும் சந்திப்போம்.",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_affirm_1": {
+      "id": "resp_affirm_1",
+      "intentId": "general_affirmative",
+      "text": "Great! You can ask me things like: \"What time is it?\", \"What is today's date?\", \"Tell me a joke\", or \"Motivate me\".",
+      "language": "en-IN",
+      "variation": "affirm_1"
+    },
+    "resp_neg_1": {
+      "id": "resp_neg_1",
+      "intentId": "general_negative",
+      "text": "No problem at all! I'll be right here whenever you need anything.",
+      "language": "en-IN",
+      "variation": "neg_1"
+    },
+    "resp_time_1": {
+      "id": "resp_time_1",
+      "intentId": "datetime_time",
+      "text": "The current time is {{time}}.",
+      "language": "en-IN",
+      "variation": "time_1"
+    },
+    "resp_time_2": {
+      "id": "resp_time_2",
+      "intentId": "datetime_time",
+      "text": "Right now, it is {{time}}.",
+      "language": "en-IN",
+      "variation": "time_2"
+    },
+    "resp_time_ta_1": {
+      "id": "resp_time_ta_1",
+      "intentId": "datetime_time",
+      "text": "இப்போது நேரம் {{time}}.",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_date_1": {
+      "id": "resp_date_1",
+      "intentId": "datetime_date",
+      "text": "Today's date is {{date}} ({{day}}).",
+      "language": "en-IN",
+      "variation": "date_1"
+    },
+    "resp_date_2": {
+      "id": "resp_date_2",
+      "intentId": "datetime_date",
+      "text": "Today is {{day}}, {{date}}.",
+      "language": "en-IN",
+      "variation": "date_2"
+    },
+    "resp_date_ta_1": {
+      "id": "resp_date_ta_1",
+      "intentId": "datetime_date",
+      "text": "இன்றைய தேதி {{date}}, {{day}}.",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_day_1": {
+      "id": "resp_day_1",
+      "intentId": "datetime_day",
+      "text": "Today is {{day}}, {{date}}.",
+      "language": "en-IN",
+      "variation": "day_1"
+    },
+    "resp_day_ta_1": {
+      "id": "resp_day_ta_1",
+      "intentId": "datetime_day",
+      "text": "இன்று {{day}}.",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_tomorrow_1": {
+      "id": "resp_tomorrow_1",
+      "intentId": "datetime_tomorrow",
+      "text": "Tomorrow will be {{tomorrowDay}}, {{tomorrowDate}}.",
+      "language": "en-IN",
+      "variation": "tomorrow_1"
+    },
+    "resp_help_1": {
+      "id": "resp_help_1",
+      "intentId": "help_commands",
+      "text": "Here is what you can ask me: Greetings (\"Hello\", \"Good morning\"), Introduction (\"Who are you?\", \"What can you do?\"), Time & Date (\"What time is it?\", \"Today's date\", \"What day is today?\"), Small Talk (\"Tell me a joke\", \"Motivate me\", \"Fun fact\"), and General chat (\"How are you?\", \"Thank you\", \"Goodbye\").",
+      "language": "en-IN",
+      "variation": "help_1"
+    },
+    "resp_help_ta_1": {
+      "id": "resp_help_ta_1",
+      "intentId": "help_commands",
+      "text": "நீங்கள் என்னிடம் வணக்கம், நான் யார், நேரம் என்ன, இன்றைய தேதி, நகைச்சுவை, மற்றும் ஊக்கமளிக்கும் வரிகள் போன்றவற்றைக் கேட்கலாம்.",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_joke_1": {
+      "id": "resp_joke_1",
+      "intentId": "smalltalk_joke",
+      "text": "Why do programmers prefer dark mode? Because light attracts bugs! Want to hear another one?",
+      "language": "en-IN",
+      "variation": "joke_1"
+    },
+    "resp_joke_2": {
+      "id": "resp_joke_2",
+      "intentId": "smalltalk_joke",
+      "text": "Why did the developer go broke? Because they used up all their cache! Would you like another joke?",
+      "language": "en-IN",
+      "variation": "joke_2"
+    },
+    "resp_joke_3": {
+      "id": "resp_joke_3",
+      "intentId": "smalltalk_joke",
+      "text": "What do you call a bear with no teeth? A gummy bear! Say \"another one\" if you want more.",
+      "language": "en-IN",
+      "variation": "joke_3"
+    },
+    "resp_joke_4": {
+      "id": "resp_joke_4",
+      "intentId": "smalltalk_joke",
+      "text": "I told my computer I needed a break, and now it will not stop sending me KitKat ads. Want another one?",
+      "language": "en-IN",
+      "variation": "joke_4"
+    },
+    "resp_joke_ta_1": {
+      "id": "resp_joke_ta_1",
+      "intentId": "smalltalk_joke",
+      "text": "கணினிக்கு ஏன் குளிர் அதிகமாக இருக்கும்? ஏனென்றால் அதில் எப்போதும் விண்டோஸ் திறந்திருக்கும்!",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_joke_more_1": {
+      "id": "resp_joke_more_1",
+      "intentId": "smalltalk_joke_more",
+      "text": "Here is another one: Why do Java developers wear glasses? Because they cannot C sharp!",
+      "language": "en-IN",
+      "variation": "joke_more_1"
+    },
+    "resp_joke_more_2": {
+      "id": "resp_joke_more_2",
+      "intentId": "smalltalk_joke_more",
+      "text": "Sure! Parallel lines have so much in common—it is a shame they will never meet.",
+      "language": "en-IN",
+      "variation": "joke_more_2"
+    },
+    "resp_joke_more_3": {
+      "id": "resp_joke_more_3",
+      "intentId": "smalltalk_joke_more",
+      "text": "Why was the math book sad? Because it had too many problems!",
+      "language": "en-IN",
+      "variation": "joke_more_3"
+    },
+    "resp_motivation_1": {
+      "id": "resp_motivation_1",
+      "intentId": "smalltalk_motivation",
+      "text": "Every big achievement starts with one small, consistent step forward. Keep going—you are making real progress!",
+      "language": "en-IN",
+      "variation": "mot_1"
+    },
+    "resp_motivation_2": {
+      "id": "resp_motivation_2",
+      "intentId": "smalltalk_motivation",
+      "text": "Focus on progress, not perfection. Even a tiny step today puts you ahead of yesterday.",
+      "language": "en-IN",
+      "variation": "mot_2"
+    },
+    "resp_motivation_3": {
+      "id": "resp_motivation_3",
+      "intentId": "smalltalk_motivation",
+      "text": "Believe in your ability to figure things out one problem at a time. You have got this!",
+      "language": "en-IN",
+      "variation": "mot_3"
+    },
+    "resp_motivation_ta_1": {
+      "id": "resp_motivation_ta_1",
+      "intentId": "smalltalk_motivation",
+      "text": "சிறிய முயற்சிகள் கூட பெரிய வெற்றிகளுக்கு அடித்தளமாகும். தொடர்ந்து முன்னேறுங்கள்!",
+      "language": "ta-IN",
+      "variation": "tamil_1"
+    },
+    "resp_fact_1": {
+      "id": "resp_fact_1",
+      "intentId": "smalltalk_fun_fact",
+      "text": "Fun fact: Honey never spoils. Archaeologists have found pots of honey in ancient tombs that are over 3,000 years old and still edible!",
+      "language": "en-IN",
+      "variation": "fact_1"
+    },
+    "resp_fact_2": {
+      "id": "resp_fact_2",
+      "intentId": "smalltalk_fun_fact",
+      "text": "Fun fact: Octopuses have three hearts—two pump blood to the gills, and one pumps it to the rest of the body.",
+      "language": "en-IN",
+      "variation": "fact_2"
+    },
+    "resp_fact_3": {
+      "id": "resp_fact_3",
+      "intentId": "smalltalk_fun_fact",
+      "text": "Fun fact: The human voice travels through air at roughly 343 meters per second at room temperature.",
+      "language": "en-IN",
+      "variation": "fact_3"
+    },
+    "resp_color_1": {
+      "id": "resp_color_1",
+      "intentId": "smalltalk_favorite_color",
+      "text": "I am quite fond of electric cyan and deep indigo—they make my voice wave glow nicely!",
+      "language": "en-IN",
+      "variation": "color_1"
+    },
+    "resp_age_1": {
+      "id": "resp_age_1",
+      "intentId": "smalltalk_age",
+      "text": "As software, I do not age in human years—I stay forever fresh whenever you open this page!",
+      "language": "en-IN",
+      "variation": "age_1"
+    },
+    "resp_compliment_1": {
+      "id": "resp_compliment_1",
+      "intentId": "smalltalk_compliment",
+      "text": "Thank you so much! That is very kind of you to say. How else can I assist you?",
+      "language": "en-IN",
+      "variation": "comp_1"
+    },
+    "resp_compliment_2": {
+      "id": "resp_compliment_2",
+      "intentId": "smalltalk_compliment",
+      "text": "Glad you think so! I'm always here when you want to chat.",
+      "language": "en-IN",
+      "variation": "comp_2"
+    }
+  }
+}
