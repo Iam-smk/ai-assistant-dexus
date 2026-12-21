@@ -17,8 +17,8 @@ export const DEFAULT_ASSISTANT_CONFIG: AssistantConfig = {
   },
   defaultLanguage: 'en-IN',
   voiceSettings: {
-    rate: 1.0,
-    pitch: 1.0,
+    rate: 0.94,
+    pitch: 0.86,
     volume: 1.0,
     autoSpeak: true,
     muted: false,

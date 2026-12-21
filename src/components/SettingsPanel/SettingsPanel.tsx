@@ -1,6 +1,5 @@
-import { Database, RefreshCw, Volume2, X } from 'lucide-react';
+import { Bot, Database, RefreshCw, Volume2, X } from 'lucide-react';
 import type {
-  BrowserSpeechVoiceInfo,
   KnowledgeSource,
   SupportedLanguage,
   VoiceSettings,
@@ -11,7 +10,6 @@ interface SettingsPanelProps {
   onClose: () => void;
   voiceSettings: VoiceSettings;
   onUpdateVoiceSettings: (patch: Partial<VoiceSettings>) => void;
-  availableVoices: BrowserSpeechVoiceInfo[];
   synthesisSupported: boolean;
   tamilEnabled: boolean;
   knowledgeStatus: KnowledgeSource;
@@ -35,7 +33,6 @@ export function SettingsPanel({
   onClose,
   voiceSettings,
   onUpdateVoiceSettings,
-  availableVoices,
   synthesisSupported,
   tamilEnabled,
   knowledgeStatus,
@@ -44,14 +41,6 @@ export function SettingsPanel({
   onReloadKnowledge,
 }: SettingsPanelProps) {
   if (!isOpen) return null;
-
-  const baseLang = voiceSettings.language.split('-')[0].toLowerCase();
-  const matchingVoices = availableVoices.filter((v) =>
-    v.lang.toLowerCase().startsWith(baseLang),
-  );
-  const otherVoices = availableVoices.filter(
-    (v) => !v.lang.toLowerCase().startsWith(baseLang),
-  );
 
   return (
     <div
@@ -108,115 +97,35 @@ export function SettingsPanel({
                 </option>
               ))}
             </select>
-            {voiceSettings.language === 'ta-IN' && matchingVoices.length === 0 && (
-              <p className="text-xs text-amber-300/90">
-                No Tamil system voice was detected in this browser. Text
-                recognition & Tamil rule matching still work; voice output will
-                fall back to the default system voice if available.
-              </p>
-            )}
           </div>
 
-          {/* System Voice */}
-          <div className="space-y-2">
+          {/* Single Locked Dexus Robot Voice */}
+          <div className="space-y-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 p-4">
             <div className="flex items-center justify-between">
-              <label
-                htmlFor="settings-voice"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-400"
-              >
-                System Voice
-              </label>
-              <span className="text-[11px] text-slate-400">
-                {availableVoices.length} detected
+              <div className="flex items-center gap-2">
+                <Bot className="h-4 w-4 text-cyan-400" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                  Dexus Robot Voice
+                </span>
+              </div>
+              <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                Active Only
               </span>
             </div>
-
             {!synthesisSupported ? (
-              <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+              <p className="text-xs text-amber-200">
                 Speech synthesis is not supported in this browser.
               </p>
             ) : (
-              <select
-                id="settings-voice"
-                value={voiceSettings.voiceURI ?? ''}
-                onChange={(e) =>
-                  onUpdateVoiceSettings({
-                    voiceURI: e.target.value || null,
-                  })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-cyan-400 focus:outline-none"
-              >
-                <option value="">Auto-select best voice for language</option>
-                {matchingVoices.length > 0 && (
-                  <optgroup label={`Matching (${baseLang.toUpperCase()})`}>
-                    {matchingVoices.map((voice) => (
-                      <option key={voice.voiceURI} value={voice.voiceURI}>
-                        {voice.name} ({voice.lang})
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {otherVoices.length > 0 && (
-                  <optgroup label="Other system voices">
-                    {otherVoices.map((voice) => (
-                      <option key={voice.voiceURI} value={voice.voiceURI}>
-                        {voice.name} ({voice.lang})
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Locked to the single friendly DEXUS Robot voice profile (pitch
+                0.86 · speed 0.94x) for consistent guidance.
+              </p>
             )}
           </div>
 
-          {/* Rate, Pitch, Volume */}
+          {/* Volume */}
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs">
-                <label htmlFor="settings-rate" className="text-slate-300 font-medium">
-                  Speech Speed
-                </label>
-                <span className="font-mono text-cyan-300">
-                  {voiceSettings.rate.toFixed(1)}x
-                </span>
-              </div>
-              <input
-                id="settings-rate"
-                type="range"
-                min={0.5}
-                max={2}
-                step={0.1}
-                value={voiceSettings.rate}
-                onChange={(e) =>
-                  onUpdateVoiceSettings({ rate: parseFloat(e.target.value) })
-                }
-                className="w-full accent-cyan-400 cursor-pointer"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs">
-                <label htmlFor="settings-pitch" className="text-slate-300 font-medium">
-                  Speech Pitch
-                </label>
-                <span className="font-mono text-cyan-300">
-                  {voiceSettings.pitch.toFixed(1)}
-                </span>
-              </div>
-              <input
-                id="settings-pitch"
-                type="range"
-                min={0.5}
-                max={2}
-                step={0.1}
-                value={voiceSettings.pitch}
-                onChange={(e) =>
-                  onUpdateVoiceSettings({ pitch: parseFloat(e.target.value) })
-                }
-                className="w-full accent-cyan-400 cursor-pointer"
-              />
-            </div>
-
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
                 <label htmlFor="settings-volume" className="text-slate-300 font-medium">

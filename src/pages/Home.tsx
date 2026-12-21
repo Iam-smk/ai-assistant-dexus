@@ -40,7 +40,6 @@ export function Home() {
     interimTranscript,
     isSpeaking,
     speechSupport,
-    availableVoices,
     activeError,
     hasGreetedByVoice,
     toggleListening,
@@ -307,7 +306,6 @@ export function Home() {
         onClose={() => setSettingsOpen(false)}
         voiceSettings={voiceSettings}
         onUpdateVoiceSettings={updateVoiceSettings}
-        availableVoices={availableVoices}
         synthesisSupported={speechSupport.synthesisSupported}
         tamilEnabled={config.features.tamilSupportEnabled}
         knowledgeStatus={knowledgeStatus}

@@ -111,6 +111,9 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
     isListening,
     interimTranscript,
     isSpeaking,
+    handsFreeVoice,
+    setHandsFreeVoice,
+    speakRobotWelcome,
     triggerManualGreeting,
     sendMessage,
     activateMicrophone,
@@ -862,7 +865,7 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
             {/* Robot Conversation Log & Input */}
             <div className={`${cardClass} flex flex-1 flex-col min-h-[440px] overflow-hidden`}>
               <div
-                className={`flex items-center justify-between border-b px-4 py-3 ${
+                className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 ${
                   isLight ? 'border-slate-200' : 'border-slate-800/80'
                 }`}
               >
@@ -878,14 +881,33 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={clearConversation}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-slate-400 hover:text-rose-400 cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Clear</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2 py-1 text-[10px] font-medium text-cyan-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={handsFreeVoice}
+                      onChange={(e) => setHandsFreeVoice(e.target.checked)}
+                      className="accent-cyan-400"
+                    />
+                    <span>Auto-Listen</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={speakRobotWelcome}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[10px] text-slate-200 hover:border-cyan-400/50 cursor-pointer"
+                  >
+                    <Volume2 className="h-3 w-3 text-cyan-400" />
+                    <span>Welcome</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearConversation}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-slate-400 hover:text-rose-400 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Clear</span>
+                  </button>
+                </div>
               </div>
 
               {/* Quick Voice/Text Test Chips */}
@@ -946,18 +968,48 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
                 <div ref={chatEndRef} />
               </div>
 
-              {/* Text Input Fallback / Direct Send */}
+              {/* Voice Mic + Text Input Bar */}
               <form
                 onSubmit={handleChatSubmit}
                 className={`flex items-center gap-2 border-t p-3 ${
                   isLight ? 'border-slate-200' : 'border-slate-800/80'
                 }`}
               >
+                <button
+                  type="button"
+                  onClick={activateMicrophone}
+                  disabled={!speechSupported.recognitionSupported}
+                  aria-label={isListening ? 'Stop voice listening' : 'Speak to DEXUS Robot'}
+                  title={
+                    !speechSupported.recognitionSupported
+                      ? 'Speech recognition unavailable in this browser'
+                      : isListening
+                        ? 'Stop Listening'
+                        : 'Speak to Robot'
+                  }
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer disabled:opacity-45 ${
+                    isListening
+                      ? 'border-rose-500 bg-rose-500/20 text-rose-200 animate-pulse'
+                      : 'border-cyan-500/45 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25'
+                  }`}
+                >
+                  {isListening ? (
+                    <>
+                      <MicOff className="h-4 w-4" />
+                      <span className="hidden sm:inline">Stop Mic</span>
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-4 w-4" />
+                      <span className="hidden sm:inline">Speak</span>
+                    </>
+                  )}
+                </button>
                 <input
                   type="text"
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="Speak via Activate Mic or type here (e.g., I'm Arun)..."
+                  placeholder="Press Speak for voice or type here (e.g., I love you)..."
                   className={`flex-1 ${inputClass}`}
                 />
                 <button

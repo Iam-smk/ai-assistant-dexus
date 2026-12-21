@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_ASSISTANT_CONFIG } from '../data/defaultConfig';
 import { DEFAULT_INTENTS } from '../data/defaultIntents';
+import { ROBOT_VOICE_PRESETS } from '../data/defaultIotConfig';
 import { DEFAULT_RESPONSES } from '../data/defaultResponses';
 import { createInitialContext } from '../engine/contextManager';
 import { processConversationTurn } from '../engine/conversationManager';
+import { formatTextForRobotSpeech } from '../engine/iotConversationEngine';
 import {
   loadKnowledgeBundle,
   type KnowledgeBundle,
@@ -43,6 +45,17 @@ function getWelcomeForLanguage(
   );
 }
 
+const ROBOT_VOICE = ROBOT_VOICE_PRESETS.friendly;
+
+function enforceRobotVoiceOnly(settings: VoiceSettings): VoiceSettings {
+  return {
+    ...settings,
+    voiceURI: null,
+    rate: ROBOT_VOICE.rate,
+    pitch: ROBOT_VOICE.pitch,
+  };
+}
+
 export function useAssistant() {
   const [knowledge, setKnowledge] = useState<KnowledgeBundle>(() => ({
     config: DEFAULT_ASSISTANT_CONFIG,
@@ -56,11 +69,13 @@ export function useAssistant() {
     useState<KnowledgeSource>('loading');
 
   const [voiceSettings, setVoiceSettings] = useState<VoiceSettings>(() =>
-    loadSavedVoiceSettings({
-      language: DEFAULT_ASSISTANT_CONFIG.defaultLanguage,
-      voiceURI: null,
-      ...DEFAULT_ASSISTANT_CONFIG.voiceSettings,
-    }),
+    enforceRobotVoiceOnly(
+      loadSavedVoiceSettings({
+        language: DEFAULT_ASSISTANT_CONFIG.defaultLanguage,
+        voiceURI: null,
+        ...DEFAULT_ASSISTANT_CONFIG.voiceSettings,
+      }),
+    ),
   );
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
@@ -154,7 +169,10 @@ export function useAssistant() {
       setHasGreetedByVoice(true);
 
       if (activeKnowledge.config.features.voiceOutputEnabled) {
-        synthesis.speak(result.responseText, activeSettings);
+        synthesis.speak(
+          formatTextForRobotSpeech(result.responseText, ROBOT_VOICE.pauseStyle),
+          enforceRobotVoiceOnly(activeSettings),
+        );
       }
     },
     [synthesis],
@@ -236,7 +254,10 @@ export function useAssistant() {
         activeSettings.autoSpeak &&
         !activeSettings.muted
       ) {
-        synthesis.speak(welcome, activeSettings);
+        synthesis.speak(
+          formatTextForRobotSpeech(welcome, ROBOT_VOICE.pauseStyle),
+          enforceRobotVoiceOnly(activeSettings),
+        );
       }
     };
 
@@ -251,7 +272,7 @@ export function useAssistant() {
   const updateVoiceSettings = useCallback(
     (patch: Partial<VoiceSettings>) => {
       setVoiceSettings((prev) => {
-        const next = { ...prev, ...patch };
+        const next = enforceRobotVoiceOnly({ ...prev, ...patch });
         if (patch.muted === true) {
           synthesis.stop();
         }
@@ -286,7 +307,10 @@ export function useAssistant() {
       setUiNotice('Audio is currently muted. Unmute to hear the response.');
       return;
     }
-    synthesis.speakForce(lastAssistantResponse, voiceSettings);
+    synthesis.speakForce(
+      formatTextForRobotSpeech(lastAssistantResponse, ROBOT_VOICE.pauseStyle),
+      enforceRobotVoiceOnly(voiceSettings),
+    );
   }, [lastAssistantResponse, synthesis, voiceSettings]);
 
   const stopAssistantSpeech = useCallback(() => {
@@ -331,10 +355,16 @@ export function useAssistant() {
     );
     if (voiceSettings.muted) {
       updateVoiceSettings({ muted: false });
-      synthesis.speakForce(welcomeText, { ...voiceSettings, muted: false });
+      synthesis.speakForce(
+        formatTextForRobotSpeech(welcomeText, ROBOT_VOICE.pauseStyle),
+        enforceRobotVoiceOnly({ ...voiceSettings, muted: false }),
+      );
       return;
     }
-    synthesis.speakForce(welcomeText, voiceSettings);
+    synthesis.speakForce(
+      formatTextForRobotSpeech(welcomeText, ROBOT_VOICE.pauseStyle),
+      enforceRobotVoiceOnly(voiceSettings),
+    );
   }, [synthesis, updateVoiceSettings, voiceSettings]);
 
   const activeError =

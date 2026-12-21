@@ -158,12 +158,27 @@ export function useDexusIot() {
     initialPrefs.voiceSettings,
   );
 
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: createId('msg'),
+      role: 'assistant',
+      text: "Hello! I'm DEXUS Robot. Talk to me using the microphone, wave near my ultrasonic eye, or type a message below!",
+      timestamp: Date.now(),
+      intentId: 'iot_welcome',
+      intentName: 'Robot Voice Ready',
+      category: 'greeting',
+      confidence: 1,
+      strategy: 'exact_phrase',
+    },
+  ]);
   const [context, setContext] = useState<ConversationContext>(() =>
     createInitialContext(),
   );
   const [visitorName, setVisitorName] = useState<string | null>(null);
-  const [lastRobotResponse, setLastRobotResponse] = useState<string>('');
+  const [lastRobotResponse, setLastRobotResponse] = useState<string>(
+    "Hello! I'm DEXUS Robot. Talk to me using the microphone, wave near my ultrasonic eye, or type a message below!",
+  );
+  const [handsFreeVoice, setHandsFreeVoice] = useState<boolean>(false);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [intentExpression, setIntentExpression] =
     useState<OledEyeExpression | null>(null);
@@ -201,6 +216,11 @@ export function useDexusIot() {
   const cooldownSecondsRef = useRef(cooldownSeconds);
   const isSpeakingRef = useRef(false);
   const isListeningRef = useRef(false);
+  const handsFreeVoiceRef = useRef(handsFreeVoice);
+  const autoListenTimerRef = useRef<number | null>(null);
+  const startListeningRef = useRef<() => Promise<void> | void>(() => {});
+  const manualStopSpeechRef = useRef<boolean>(false);
+  const hasSpokenInitialWelcomeRef = useRef<boolean>(false);
 
   useEffect(() => {
     knowledgeRef.current = knowledge;
@@ -229,6 +249,10 @@ export function useDexusIot() {
   useEffect(() => {
     cooldownSecondsRef.current = cooldownSeconds;
   }, [cooldownSeconds]);
+
+  useEffect(() => {
+    handsFreeVoiceRef.current = handsFreeVoice;
+  }, [handsFreeVoice]);
 
   // Persist user non-credential preferences locally
   useEffect(() => {
@@ -333,10 +357,28 @@ export function useDexusIot() {
         return;
       }
 
+      manualStopSpeechRef.current = false;
+      if (autoListenTimerRef.current !== null) {
+        window.clearTimeout(autoListenTimerRef.current);
+        autoListenTimerRef.current = null;
+      }
+
       appendLog('Robot started speaking.', 'info');
       synthesis.speakForce(formatted, settings, () => {
         appendLog('Robot finished speaking.', 'info');
         onDone?.();
+        if (
+          handsFreeVoiceRef.current &&
+          !manualStopSpeechRef.current &&
+          !voiceSettingsRef.current.muted
+        ) {
+          autoListenTimerRef.current = window.setTimeout(() => {
+            autoListenTimerRef.current = null;
+            if (!isSpeakingRef.current && !isListeningRef.current) {
+              void startListeningRef.current();
+            }
+          }, 380);
+        }
       });
     },
     [appendLog, synthesis],
@@ -496,6 +538,22 @@ export function useDexusIot() {
   useEffect(() => {
     isListeningRef.current = recognition.isListening;
   }, [recognition.isListening]);
+
+  useEffect(() => {
+    startListeningRef.current = recognition.startListening;
+  }, [recognition.startListening]);
+
+  // Speak initial robot greeting on entry (triggered by CONNECT -> Open Control Center click)
+  useEffect(() => {
+    if (hasSpokenInitialWelcomeRef.current) return;
+    hasSpokenInitialWelcomeRef.current = true;
+    const timer = window.setTimeout(() => {
+      speakRobotUtterance(
+        "Hello! I'm DEXUS Robot. Talk to me using the microphone or wave near my ultrasonic eye!",
+      );
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [speakRobotUtterance]);
 
   // Process incoming ESP32 sensor snapshot (real hysteresis & auto-greeting gate)
   const applySensorSnapshot = useCallback(
@@ -935,6 +993,11 @@ export function useDexusIot() {
   }, [appendLog, recognition, synthesis]);
 
   const stopRobotSpeaking = useCallback(() => {
+    manualStopSpeechRef.current = true;
+    if (autoListenTimerRef.current !== null) {
+      window.clearTimeout(autoListenTimerRef.current);
+      autoListenTimerRef.current = null;
+    }
     synthesis.stop();
     appendLog('Robot speech stopped manually.', 'warning');
   }, [appendLog, synthesis]);
@@ -1044,6 +1107,9 @@ export function useDexusIot() {
       }
       if (manualExpressionTimerRef.current !== null) {
         window.clearTimeout(manualExpressionTimerRef.current);
+      }
+      if (autoListenTimerRef.current !== null) {
+        window.clearTimeout(autoListenTimerRef.current);
       }
       synthesis.stop();
       recognition.stopListening();
@@ -1219,7 +1285,15 @@ export function useDexusIot() {
     isListening: recognition.isListening,
     interimTranscript: recognition.interimTranscript,
     isSpeaking: synthesis.isSpeaking,
+    handsFreeVoice,
+    setHandsFreeVoice,
     // Actions
+    speakRobotWelcome: () => {
+      triggerIntentExpression('happy', 3500);
+      speakRobotUtterance(
+        "Hello! I'm DEXUS Robot. Talk to me using the microphone or wave near my ultrasonic eye!",
+      );
+    },
     triggerManualGreeting: () => deliverGreeting('manual'),
     sendMessage: handleRobotUserInput,
     activateMicrophone,

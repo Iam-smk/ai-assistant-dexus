@@ -368,9 +368,7 @@ export const DEFAULT_RESPONSES: ResponseEntry[] = [
   {
     id: 'resp_help_1',
     intentId: 'help_commands',
-    text: `Here is everything you can ask me:
-• DEXUS 2K26 Guide: "About DEXUS 2K26", "List all 7 events", specific events ("Python Clash", "Human vs AI", "Treasure Hunt", "Prompt Wars", "Pixel Perfect", "Innovator Auction", "AI Director"), "How to register", "UPI payment details", "Eligibility", "General rules", "Documents required", "Organizing committee", "Contact details", and "Cash prize / what is not specified".
-• Everyday Voice Commands: Greetings ("Hello"), Time & Date ("What time is it?", "Today's date"), and Small Talk ("Tell me a joke", "Motivate me", "Fun fact").`,
+    text: 'I can guide you smoothly through everything about DEXUS 2K26—just ask me about the 7 events, registration and UPI steps, rules, required documents, committee, or helpline contacts. You can also ask me for the live time and date, or ask for a joke or motivational boost anytime!',
     language: 'en-IN',
     variation: 'help_1',
   },

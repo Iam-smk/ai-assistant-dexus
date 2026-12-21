@@ -143,7 +143,9 @@ describe('Rule-based Conversation Engine', () => {
     const eligibility = runTurn('Can UG and PG combine into one team?');
     expect(eligibility.intentId).toBe('dexus_eligibility');
     expect(eligibility.responseText).toContain('BCA & MCA');
-    expect(eligibility.responseText).toContain('One student can participate in only one event');
+    expect(eligibility.responseText).toMatch(
+      /one student can participate in only one event/i,
+    );
   });
 
   it('guides on registration steps, UPI payment, rules, documents, committee, and contacts', () => {
@@ -158,7 +160,7 @@ describe('Rule-based Conversation Engine', () => {
 
     const rules = runTurn('What are the general rules?');
     expect(rules.intentId).toBe('dexus_rules');
-    expect(rules.responseText).toContain('10. E-Certificate');
+    expect(rules.responseText).toContain('E-Certificates');
 
     const docs = runTurn('What documents should I bring?');
     expect(docs.intentId).toBe('dexus_documents');
