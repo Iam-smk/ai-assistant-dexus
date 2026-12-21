@@ -24,6 +24,18 @@ export type RobotVoiceStage =
   | 'speaking'
   | 'error';
 
+export type OledEyeExpression =
+  | 'idle'
+  | 'happy'
+  | 'curious'
+  | 'listening'
+  | 'thinking'
+  | 'speaking'
+  | 'love'
+  | 'sleepy'
+  | 'surprised'
+  | 'error';
+
 export type VoiceInputSourceMode = 'browser-mic' | 'esp32-i2s-future';
 
 export interface RobotVoicePreset {
@@ -79,6 +91,13 @@ export interface Esp32SensorSnapshot {
   gpio: {
     trigPin: number;
     echoPin: number;
+  };
+  oled?: {
+    available: boolean;
+    address: string;
+    sdaPin: number;
+    sclPin: number;
+    expression: OledEyeExpression;
   };
 }
 

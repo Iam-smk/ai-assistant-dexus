@@ -6,6 +6,7 @@ import {
   Bluetooth,
   Bot,
   Cpu,
+  Eye,
   History,
   Mic,
   MicOff,
@@ -32,13 +33,29 @@ import {
 import { ROBOT_VOICE_PRESETS } from '../../data/defaultIotConfig';
 import { useDexusIot } from '../../hooks/useDexusIot';
 import type { SupportedLanguage } from '../../types/assistant';
-import type { RobotPresetId } from '../../types/iot';
+import type { OledEyeExpression, RobotPresetId } from '../../types/iot';
 import { MessageBubble } from '../MessageBubble/MessageBubble';
 import { RobotEyeVisualizer } from './RobotEyeVisualizer';
 
 interface DexusIotControlCenterProps {
   onExit: () => void;
 }
+
+const OLED_EXPRESSIONS: ReadonlyArray<{
+  id: OledEyeExpression;
+  label: string;
+}> = [
+  { id: 'idle', label: 'Idle' },
+  { id: 'happy', label: 'Happy' },
+  { id: 'curious', label: 'Curious' },
+  { id: 'listening', label: 'Listening' },
+  { id: 'thinking', label: 'Thinking' },
+  { id: 'speaking', label: 'Speaking' },
+  { id: 'love', label: 'Love' },
+  { id: 'surprised', label: 'Surprised' },
+  { id: 'sleepy', label: 'Sleepy' },
+  { id: 'error', label: 'Error' },
+];
 
 const IOT_QUICK_PROMPTS = [
   "I'm Arun",
@@ -73,6 +90,9 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
     stopAutoDetection,
     runSensorTest,
     voiceStage,
+    activeOledExpression,
+    oledHardwareInfo,
+    previewOledExpression,
     messages,
     visitorName,
     lastRobotResponse,
@@ -376,6 +396,26 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
               <Volume2 className="h-3.5 w-3.5" />
               AUDIO OUTPUT: {audioBadgeText}
             </span>
+
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 ${
+                isConnected && oledHardwareInfo?.available
+                  ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300'
+                  : isConnected && oledHardwareInfo?.available === false
+                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                    : isLight
+                      ? 'border-slate-300 bg-white text-slate-600'
+                      : 'border-slate-700 bg-slate-950 text-slate-300'
+              }`}
+            >
+              <Eye className="h-3.5 w-3.5" />
+              OLED:{' '}
+              {!isConnected
+                ? `PREVIEW (${activeOledExpression.toUpperCase()})`
+                : oledHardwareInfo?.available
+                  ? `${oledHardwareInfo.address} (${activeOledExpression.toUpperCase()})`
+                  : 'NOT DETECTED'}
+            </span>
           </div>
         </div>
       </header>
@@ -409,12 +449,48 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
               connectionStatus={connectionStatus}
               sensorStatus={sensorStatus}
               voiceStage={voiceStage}
+              oledExpression={activeOledExpression}
+              oledAvailable={oledHardwareInfo?.available ?? null}
               distanceCm={sensorSnapshot?.distanceCm ?? null}
               personDetected={isHumanDetected}
               detectionThresholdCm={detectionThresholdCm}
               exitDistanceCm={exitDistanceCm}
               themeMode={themeMode}
             />
+
+            {/* White OLED Expression Preview & Sync Strip */}
+            <div className={`${cardClass} p-3.5 space-y-2`}>
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold uppercase tracking-wider text-cyan-400">
+                  OLED Eye Expressions
+                </span>
+                <span className="font-mono text-slate-400">
+                  I2C SDA {oledHardwareInfo?.sdaPin ?? 21} · SCL{' '}
+                  {oledHardwareInfo?.sclPin ?? 22}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {OLED_EXPRESSIONS.map((item) => {
+                  const active = activeOledExpression === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => previewOledExpression(item.id)}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200'
+                          : isLight
+                            ? 'border-slate-300 bg-white text-slate-700 hover:border-cyan-500'
+                            : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-cyan-400/50'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Presence Telemetry Details */}
             <div className={`${cardClass} p-4 space-y-2.5`}>

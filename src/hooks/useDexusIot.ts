@@ -18,6 +18,7 @@ import {
   fetchEsp32Status,
   pushEsp32ThresholdConfig,
   setEsp32DetectionState,
+  setEsp32OledExpression,
   triggerEsp32SensorTest,
   validateAndNormalizeEsp32Endpoint,
 } from '../services/esp32Client';
@@ -37,6 +38,7 @@ import type {
   Esp32SensorSnapshot,
   IotEventLogEntry,
   IotEventSeverity,
+  OledEyeExpression,
   RobotPresetId,
   RobotVoiceSettings,
   RobotVoiceStage,
@@ -68,6 +70,37 @@ function formatLogTime(ts: number): string {
     minute: '2-digit',
     second: '2-digit',
   });
+}
+
+function mapIntentToOledExpression(
+  intentId: string,
+  category: string,
+): OledEyeExpression {
+  if (
+    intentId === 'smalltalk_compliment' ||
+    intentId === 'general_thank_you' ||
+    intentId === 'iot_fun_interaction' ||
+    intentId === 'general_nice_to_meet'
+  ) {
+    return 'love';
+  }
+  if (intentId === 'general_goodbye' || intentId === 'general_good_night') {
+    return 'sleepy';
+  }
+  if (intentId === 'unknown') {
+    return 'curious';
+  }
+  if (
+    category === 'greeting' ||
+    intentId === 'iot_introduce_name' ||
+    intentId === 'iot_remembered_name' ||
+    intentId === 'smalltalk_joke' ||
+    intentId === 'smalltalk_joke_more' ||
+    intentId === 'smalltalk_motivation'
+  ) {
+    return 'happy';
+  }
+  return 'speaking';
 }
 
 function buildInitialPreferences(): StoredIotPreferences {
@@ -155,11 +188,18 @@ export function useDexusIot() {
   const [visitorName, setVisitorName] = useState<string | null>(null);
   const [lastRobotResponse, setLastRobotResponse] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [intentExpression, setIntentExpression] =
+    useState<OledEyeExpression | null>(null);
+  const [manualOledExpression, setManualOledExpression] =
+    useState<OledEyeExpression | null>(null);
   const [eventLogs, setEventLogs] = useState<IotEventLogEntry[]>([]);
   const [uiNotice, setUiNotice] = useState<string | null>(null);
 
   // Refs for async timers and loop stability
   const pollTimerRef = useRef<number | null>(null);
+  const expressionResetTimerRef = useRef<number | null>(null);
+  const manualExpressionTimerRef = useRef<number | null>(null);
+  const lastSyncedOledExpressionRef = useRef<OledEyeExpression | null>(null);
   const scheduleNextPollRef = useRef<(delayMs: number) => void>(() => {});
   const isConnectedLoopActiveRef = useRef<boolean>(false);
   const activeBaseUrlRef = useRef<string | null>(null);
@@ -322,12 +362,28 @@ export function useDexusIot() {
     [appendLog, synthesis],
   );
 
+  const triggerIntentExpression = useCallback(
+    (expression: OledEyeExpression, durationMs = 3400) => {
+      if (expressionResetTimerRef.current !== null) {
+        window.clearTimeout(expressionResetTimerRef.current);
+      }
+      setManualOledExpression(null);
+      setIntentExpression(expression);
+      expressionResetTimerRef.current = window.setTimeout(() => {
+        setIntentExpression(null);
+        expressionResetTimerRef.current = null;
+      }, durationMs);
+    },
+    [],
+  );
+
   const deliverGreeting = useCallback(
     (trigger: 'ultrasonic' | 'manual', distanceCm?: number | null) => {
       const greeting = pickRandomNonRepeatingGreeting(lastGreetingIdRef.current);
       lastGreetingIdRef.current = greeting.id;
       lastGreetingAtRef.current = Date.now();
       awaitingNameRef.current = greeting.asksName;
+      triggerIntentExpression('happy', 3800);
 
       appendLog(
         trigger === 'ultrasonic' && typeof distanceCm === 'number'
@@ -353,7 +409,7 @@ export function useDexusIot() {
       setLastRobotResponse(greeting.text);
       speakRobotUtterance(greeting.text);
     },
-    [appendLog, speakRobotUtterance],
+    [appendLog, speakRobotUtterance, triggerIntentExpression],
   );
 
   const handleRobotUserInput = useCallback(
@@ -366,6 +422,7 @@ export function useDexusIot() {
 
       setUiNotice(null);
       synthesis.stop();
+      setManualOledExpression(null);
       setIsProcessing(true);
 
       appendLog(
@@ -406,6 +463,12 @@ export function useDexusIot() {
       const { engineOutput } = outcome;
       setContext(engineOutput.updatedContext);
 
+      const nextExpr = mapIntentToOledExpression(
+        engineOutput.intentId,
+        engineOutput.category,
+      );
+      triggerIntentExpression(nextExpr, 3600);
+
       appendLog(
         `Robot response generated (${engineOutput.intentName}, ${Math.round(
           engineOutput.confidence * 100,
@@ -439,7 +502,7 @@ export function useDexusIot() {
         speakRobotUtterance(engineOutput.responseText);
       }
     },
-    [appendLog, speakRobotUtterance, synthesis],
+    [appendLog, speakRobotUtterance, synthesis, triggerIntentExpression],
   );
 
   const handleVoiceTranscript = useCallback(
@@ -467,6 +530,14 @@ export function useDexusIot() {
       if (isInitialConnect) {
         wasDetectedRef.current = snapshot.personDetected;
         lastSeenPresenceSeqRef.current = snapshot.presenceEventSeq;
+        if (snapshot.oled) {
+          appendLog(
+            snapshot.oled.available
+              ? `White OLED display connected (${snapshot.oled.address}, SDA GPIO ${snapshot.oled.sdaPin}, SCL GPIO ${snapshot.oled.sclPin}).`
+              : `White OLED not detected on I2C (${snapshot.oled.address}, SDA GPIO ${snapshot.oled.sdaPin}, SCL GPIO ${snapshot.oled.sclPin}).`,
+            snapshot.oled.available ? 'success' : 'warning',
+          );
+        }
         if (snapshot.sensorActive) {
           appendLog(
             `Ultrasonic sensor activated (TRIG GPIO ${snapshot.gpio.trigPin}, ECHO GPIO ${snapshot.gpio.echoPin}).`,
@@ -693,6 +764,7 @@ export function useDexusIot() {
   const disconnectEsp32 = useCallback(() => {
     stopPolling();
     activeBaseUrlRef.current = null;
+    lastSyncedOledExpressionRef.current = null;
     wasDetectedRef.current = false;
     hasGreetedCurrentVisitorRef.current = false;
     setConnectionStatus('disconnected');
@@ -920,10 +992,32 @@ export function useDexusIot() {
     setEventLogs([]);
   }, []);
 
+  const previewOledExpression = useCallback(
+    (expression: OledEyeExpression) => {
+      if (manualExpressionTimerRef.current !== null) {
+        window.clearTimeout(manualExpressionTimerRef.current);
+      }
+      setIntentExpression(null);
+      setManualOledExpression(expression);
+      appendLog(`OLED eye expression set to ${expression.toUpperCase()}.`, 'info');
+      manualExpressionTimerRef.current = window.setTimeout(() => {
+        setManualOledExpression(null);
+        manualExpressionTimerRef.current = null;
+      }, 4500);
+    },
+    [appendLog],
+  );
+
   // Cleanup hardware polling and audio on unmount
   useEffect(() => {
     return () => {
       stopPolling();
+      if (expressionResetTimerRef.current !== null) {
+        window.clearTimeout(expressionResetTimerRef.current);
+      }
+      if (manualExpressionTimerRef.current !== null) {
+        window.clearTimeout(manualExpressionTimerRef.current);
+      }
       synthesis.stop();
       recognition.stopListening();
     };
@@ -967,6 +1061,82 @@ export function useDexusIot() {
     synthesis.speechError,
   ]);
 
+  const activeOledExpression: OledEyeExpression = useMemo(() => {
+    if (
+      connectionStatus === 'error' ||
+      sensorStatus === 'error' ||
+      Boolean(recognition.error) ||
+      Boolean(synthesis.speechError)
+    ) {
+      return 'error';
+    }
+    if (manualOledExpression) return manualOledExpression;
+    if (recognition.isListening) return 'listening';
+    if (isProcessing) return 'thinking';
+    if (intentExpression) return intentExpression;
+    if (synthesis.isSpeaking) return 'speaking';
+    if (connectionStatus === 'connected' && sensorSnapshot?.personDetected) {
+      if (
+        typeof sensorSnapshot.distanceCm === 'number' &&
+        sensorSnapshot.distanceCm <= 30
+      ) {
+        return 'surprised';
+      }
+      return 'curious';
+    }
+    if (connectionStatus === 'connected' && !autoDetectionArmed) {
+      return 'sleepy';
+    }
+    return 'idle';
+  }, [
+    autoDetectionArmed,
+    connectionStatus,
+    intentExpression,
+    isProcessing,
+    manualOledExpression,
+    recognition.error,
+    recognition.isListening,
+    sensorSnapshot?.distanceCm,
+    sensorSnapshot?.personDetected,
+    sensorStatus,
+    synthesis.isSpeaking,
+    synthesis.speechError,
+  ]);
+
+  // Synchronize interactive eye expression with physical ESP32 White OLED
+  useEffect(() => {
+    const baseUrl = activeBaseUrlRef.current;
+    if (connectionStatus !== 'connected' || !baseUrl) {
+      lastSyncedOledExpressionRef.current = null;
+      return;
+    }
+    if (lastSyncedOledExpressionRef.current === activeOledExpression) {
+      return;
+    }
+    lastSyncedOledExpressionRef.current = activeOledExpression;
+
+    const durationMs =
+      activeOledExpression === 'idle' ||
+      activeOledExpression === 'sleepy' ||
+      activeOledExpression === 'listening' ||
+      activeOledExpression === 'speaking'
+        ? 0
+        : 4500;
+
+    setEsp32OledExpression(
+      baseUrl,
+      {
+        expression: activeOledExpression,
+        durationMs,
+        label: activeOledExpression.toUpperCase(),
+      },
+      REQUEST_TIMEOUT_MS,
+      diagnoseMixedContent(baseUrl),
+    ).catch(() => {
+      // Ignore transient OLED sync errors if ESP32 firmware has no OLED attached
+    });
+  }, [activeOledExpression, connectionStatus]);
+
   const activeError =
     connectionError ?? recognition.error ?? synthesis.speechError ?? uiNotice;
 
@@ -1000,6 +1170,9 @@ export function useDexusIot() {
     runSensorTest,
     // Robot conversation & audio
     voiceStage,
+    activeOledExpression,
+    oledHardwareInfo: sensorSnapshot?.oled ?? null,
+    previewOledExpression,
     messages,
     visitorName,
     lastRobotResponse,

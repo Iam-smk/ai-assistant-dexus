@@ -15,9 +15,9 @@ In the top navigation bar of DEXUS Voice, click **CONNECT** to open the DEXUS Io
 
 ---
 
-## 2. Hardware Wiring Diagram (ESP32 DevKit V1 + HC-SR04)
+## 2. Hardware Wiring Diagram (ESP32 DevKit V1 + HC-SR04 + White SSD1306 OLED)
 
-Because the HC-SR04 runs at **5V** and its `ECHO` pin outputs a **5V** pulse while ESP32 GPIOs are **3.3V tolerant**, always use a resistor voltage divider on `ECHO`.
+Because the HC-SR04 runs at **5V** and its `ECHO` pin outputs a **5V** pulse while ESP32 GPIOs are **3.3V tolerant**, always use a resistor voltage divider on `ECHO`. The **White 0.96" / 1.3" I2C OLED (SSD1306 128×64, `0x3C`)** connects to hardware I2C (`GPIO 21 / GPIO 22`) on `3.3V`.
 
 ```text
    HC-SR04 Ultrasonic Sensor                  ESP32 DevKit V1
@@ -30,6 +30,14 @@ Because the HC-SR04 runs at **5V** and its `ECHO` pin outputs a **5V** pulse whi
                                            [2k ohm]             |
                                             |                   |
                                            GND -----------------+
+
+   White I2C OLED (SSD1306)                  ESP32 DevKit V1
+  +-------------------------+               +-------------------+
+  | VCC                     |-------------->| 3.3V              |
+  | GND                     |-------------->| GND               |
+  | SDA                     |-------------->| GPIO 21 (I2C SDA) |
+  | SCL                     |-------------->| GPIO 22 (I2C SCL) |
+  +-------------------------+               +-------------------+
 ```
 
 - **Voltage Divider Math:** $5\text{V} \times \frac{2\text{k}\Omega}{1\text{k}\Omega + 2\text{k}\Omega} = 3.33\text{V}$ (safe for GPIO 18).
@@ -41,14 +49,17 @@ Because the HC-SR04 runs at **5V** and its `ECHO` pin outputs a **5V** pulse whi
 
 1. Open [dexus_iot_robot.ino](file:///d:/ai-assistant-dexus/esp32_firmware/dexus_iot_robot/dexus_iot_robot.ino) in Arduino IDE.
 2. Ensure **ESP32 by Espressif Systems** is installed in **Tools → Board → Boards Manager**.
-3. Copy `esp32_firmware/dexus_iot_robot/secrets.example.h` to `esp32_firmware/dexus_iot_robot/secrets.h` in the same folder:
+3. Install these libraries via **Tools → Manage Libraries…**:
+   - **Adafruit SSD1306**
+   - **Adafruit GFX Library**
+4. Copy `esp32_firmware/dexus_iot_robot/secrets.example.h` to `esp32_firmware/dexus_iot_robot/secrets.h` in the same folder:
    ```cpp
    #define WIFI_SSID "Your_LAN_SSID"
    #define WIFI_PASSWORD "Your_LAN_Password"
    ```
    `secrets.h` is ignored by `.gitignore` so your Wi-Fi password is never committed to GitHub.
-4. Select **DOIT ESP32 DEVKIT V1**, choose your COM port, upload the sketch, and open **Serial Monitor (115200 baud)**.
-5. Copy the printed IP address (for example `192.168.1.105`) into **DEXUS IoT Control Center → ESP32 Wi-Fi Endpoint**.
+5. Select **DOIT ESP32 DEVKIT V1**, choose your COM port, upload the sketch, and open **Serial Monitor (115200 baud)**.
+6. Copy the printed IP address (for example `192.168.1.105`) into **DEXUS IoT Control Center → ESP32 Wi-Fi Endpoint**.
 
 ---
 
@@ -69,13 +80,14 @@ All endpoints include CORS and Chromium Private Network Access headers:
 | `POST` | `/api/test-sensor` | Immediate HC-SR04 sample & echo check | `{"action":"test_sensor"}` |
 | `POST` | `/api/detection` | Arm or pause ultrasonic auto-detection | `{"enabled":true}` |
 | `POST` | `/api/config` | Update threshold & hysteresis params | `{"detectionThresholdCm":80,"exitDistanceCm":105,"minStableSamples":3,"cooldownSeconds":15}` |
+| `POST` | `/api/expression` | Set White OLED eye expression (`idle`, `happy`, `curious`, `listening`, `thinking`, `speaking`, `love`, `surprised`, `sleepy`, `error`) | `{"expression":"happy","durationMs":3800,"label":"HAPPY"}` |
 
 ### Sensor JSON Response Schema
 
 ```json
 {
   "deviceName": "DEXUS-ESP32",
-  "firmwareVersion": "1.0.0",
+  "firmwareVersion": "1.1.0",
   "ip": "192.168.1.105",
   "rssi": -54,
   "uptimeSeconds": 184,
@@ -94,6 +106,13 @@ All endpoints include CORS and Chromium Private Network Access headers:
   "gpio": {
     "trigPin": 5,
     "echoPin": 18
+  },
+  "oled": {
+    "available": true,
+    "address": "0x3C",
+    "sdaPin": 21,
+    "sclPin": 22,
+    "expression": "happy"
   }
 }
 ```

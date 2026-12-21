@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_ASSISTANT_CONFIG } from '../../data/defaultConfig';
 import { DEFAULT_INTENTS } from '../../data/defaultIntents';
 import { DEFAULT_RESPONSES } from '../../data/defaultResponses';
@@ -8,6 +8,7 @@ import {
 } from '../../data/iotRobotGreetings';
 import {
   diagnoseMixedContent,
+  setEsp32OledExpression,
   validateAndNormalizeEsp32Endpoint,
 } from '../../services/esp32Client';
 import { createInitialContext } from '../contextManager';
@@ -132,5 +133,56 @@ describe('DEXUS IoT Robot Engine & ESP32 Client', () => {
 
     const empty = validateAndNormalizeEsp32Endpoint('   ');
     expect(empty.ok).toBe(false);
+  });
+
+  it('posts White OLED expression commands and parses OLED telemetry', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        deviceName: 'DEXUS-ESP32',
+        firmwareVersion: '1.1.0',
+        ip: '192.168.1.105',
+        sensorActive: true,
+        personDetected: false,
+        gpio: { trigPin: 5, echoPin: 18 },
+        oled: {
+          available: true,
+          address: '0x3C',
+          sdaPin: 21,
+          sclPin: 22,
+          expression: 'happy',
+        },
+      }),
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    try {
+      const snapshot = await setEsp32OledExpression(
+        'http://192.168.1.105',
+        { expression: 'happy', durationMs: 3500, label: 'HAPPY' },
+        2000,
+        null,
+      );
+      expect(mockFetch).toHaveBeenCalledWith(
+        'http://192.168.1.105/api/expression',
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify({
+            expression: 'happy',
+            durationMs: 3500,
+            label: 'HAPPY',
+          }),
+        }),
+      );
+      expect(snapshot.oled).toEqual({
+        available: true,
+        address: '0x3C',
+        sdaPin: 21,
+        sclPin: 22,
+        expression: 'happy',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

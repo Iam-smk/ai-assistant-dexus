@@ -1,6 +1,7 @@
 import type {
   Esp32SensorSnapshot,
   MixedContentDiagnostic,
+  OledEyeExpression,
 } from '../types/iot';
 
 export interface EndpointValidationResult {
@@ -151,6 +152,29 @@ export function validateAndNormalizeEsp32Endpoint(
   }
 }
 
+const VALID_OLED_EXPRESSIONS: ReadonlySet<OledEyeExpression> = new Set([
+  'idle',
+  'happy',
+  'curious',
+  'listening',
+  'thinking',
+  'speaking',
+  'love',
+  'sleepy',
+  'surprised',
+  'error',
+]);
+
+function parseOledExpression(value: unknown): OledEyeExpression {
+  if (
+    typeof value === 'string' &&
+    VALID_OLED_EXPRESSIONS.has(value as OledEyeExpression)
+  ) {
+    return value as OledEyeExpression;
+  }
+  return 'idle';
+}
+
 function parseSnapshot(raw: unknown, fallbackIp: string): Esp32SensorSnapshot {
   if (!raw || typeof raw !== 'object') {
     throw new Error('ESP32 returned malformed JSON payload.');
@@ -161,6 +185,10 @@ function parseSnapshot(raw: unknown, fallbackIp: string): Esp32SensorSnapshot {
     data.gpio && typeof data.gpio === 'object'
       ? (data.gpio as Record<string, unknown>)
       : {};
+  const oledRaw =
+    data.oled && typeof data.oled === 'object'
+      ? (data.oled as Record<string, unknown>)
+      : null;
 
   return {
     deviceName:
@@ -206,6 +234,16 @@ function parseSnapshot(raw: unknown, fallbackIp: string): Esp32SensorSnapshot {
       trigPin: typeof gpioRaw.trigPin === 'number' ? gpioRaw.trigPin : 5,
       echoPin: typeof gpioRaw.echoPin === 'number' ? gpioRaw.echoPin : 18,
     },
+    oled: oledRaw
+      ? {
+          available: oledRaw.available === true,
+          address:
+            typeof oledRaw.address === 'string' ? oledRaw.address : '0x3C',
+          sdaPin: typeof oledRaw.sdaPin === 'number' ? oledRaw.sdaPin : 21,
+          sclPin: typeof oledRaw.sclPin === 'number' ? oledRaw.sclPin : 22,
+          expression: parseOledExpression(oledRaw.expression),
+        }
+      : undefined,
   };
 }
 
@@ -216,7 +254,7 @@ async function requestEsp32Json<T>(
   diagnostic: MixedContentDiagnostic | null,
 ): Promise<T> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(url, {
@@ -249,7 +287,7 @@ async function requestEsp32Json<T>(
     }
     throw err;
   } finally {
-    window.clearTimeout(timer);
+    globalThis.clearTimeout(timer);
   }
 }
 
@@ -340,6 +378,34 @@ export async function pushEsp32ThresholdConfig(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(config),
+    },
+    timeoutMs,
+    diagnostic,
+  );
+  return parseSnapshot(raw, host);
+}
+
+export async function setEsp32OledExpression(
+  baseUrl: string,
+  payload: {
+    expression: OledEyeExpression;
+    durationMs?: number;
+    label?: string;
+  },
+  timeoutMs: number,
+  diagnostic: MixedContentDiagnostic | null,
+): Promise<Esp32SensorSnapshot> {
+  const host = new URL(baseUrl).hostname;
+  const raw = await requestEsp32Json<unknown>(
+    `${baseUrl}/api/expression`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        expression: payload.expression,
+        durationMs: payload.durationMs ?? 0,
+        label: payload.label ?? '',
+      }),
     },
     timeoutMs,
     diagnostic,
