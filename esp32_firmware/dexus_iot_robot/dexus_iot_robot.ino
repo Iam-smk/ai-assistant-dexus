@@ -359,6 +359,9 @@ void initOledDisplay() {
 }
 
 String resolveHardwareExpression() {
+  if (sensorError.length() > 0 && !sensorActive) return "error";
+  if (hasValidDistance && lastDistanceCm > 0.0f && lastDistanceCm < 8.0f) return "error";
+
   if (overrideExpression.length() > 0) {
     if (overrideIndefinite || millis() < overrideUntilMillis) {
       return overrideExpression;
@@ -366,10 +369,9 @@ String resolveHardwareExpression() {
     overrideExpression = "";
     expressionLabel = "";
   }
-  if (sensorError.length() > 0 && !sensorActive) return "error";
   if (!autoDetectionEnabled) return "sleepy";
   if (personDetected) {
-    if (hasValidDistance && lastDistanceCm <= 30.0f) return "surprised";
+    if (hasValidDistance && lastDistanceCm <= 25.0f) return "surprised";
     return "curious";
   }
   return "idle";
@@ -399,6 +401,46 @@ void renderOledExpression() {
     drawHeartEye(36, 28, pulse);
     drawHeartEye(92, 28, pulse);
     drawThickArcDown(64, 50, 10, 5, 2);
+  } else if (activeExpression == "excited") {
+    int starR = (animTick % 4 < 2) ? 15 : 12;
+    for (int side = 0; side < 2; side++) {
+      int cx = (side == 0) ? 36 : 92;
+      oledFillTriangle(cx, 27 - starR, cx - 5, 27, cx + 5, 27, true);
+      oledFillTriangle(cx, 27 + starR, cx - 5, 27, cx + 5, 27, true);
+      oledFillTriangle(cx - starR, 27, cx, 22, cx, 32, true);
+      oledFillTriangle(cx + starR, 27, cx, 22, cx, 32, true);
+    }
+    drawThickArcDown(64, 48, 15, 8, 3);
+  } else if (activeExpression == "wink") {
+    oledFillRoundRect(22, 15, 28, 28, 8, true);
+    oledFillCircle(30, 22, 3, false);
+    drawThickArcUp(92, 31, 15, 11, 4);
+    drawThickArcDown(64, 49, 12, 6, 2);
+  } else if (activeExpression == "cool") {
+    oledFillRoundRect(16, 16, 38, 22, 4, true);
+    oledFillRoundRect(74, 16, 38, 22, 4, true);
+    oledFillRect(54, 21, 20, 5, true);
+    oledDrawLine(23, 21, 34, 32, false);
+    oledDrawLine(24, 21, 35, 32, false);
+    oledDrawLine(81, 21, 92, 32, false);
+    oledDrawLine(82, 21, 93, 32, false);
+    oledDrawLine(54, 51, 74, 48, true);
+  } else if (activeExpression == "sad") {
+    oledFillTriangle(22, 28, 52, 19, 52, 38, true);
+    oledFillRect(22, 28, 30, 10, true);
+    oledFillTriangle(106, 28, 76, 19, 76, 38, true);
+    oledFillRect(76, 28, 30, 10, true);
+    int tearY = 44 + (animTick % 5);
+    oledFillCircle(28, tearY, 3, true);
+    drawThickArcUp(64, 56, 14, 6, 2);
+  } else if (activeExpression == "angry") {
+    oledFillTriangle(22, 15, 54, 27, 22, 27, true);
+    oledFillRect(22, 27, 32, 13, true);
+    oledFillTriangle(106, 15, 74, 27, 106, 27, true);
+    oledFillRect(74, 27, 32, 13, true);
+    oledDrawLine(48, 54, 58, 49, true);
+    oledDrawLine(58, 49, 70, 49, true);
+    oledDrawLine(70, 49, 80, 54, true);
   } else if (activeExpression == "listening") {
     int pulseR = (animTick % 4 < 2) ? 16 : 14;
     oledDrawCircle(36, 28, pulseR, true);
@@ -596,10 +638,11 @@ String extractJsonString(const String& body, const char* key, const String& fall
 }
 
 bool isAllowedExpression(const String& expr) {
-  return expr == "idle" || expr == "happy" || expr == "curious" ||
-         expr == "listening" || expr == "thinking" || expr == "speaking" ||
-         expr == "love" || expr == "sleepy" || expr == "surprised" ||
-         expr == "error";
+  return expr == "idle" || expr == "happy" || expr == "excited" ||
+         expr == "curious" || expr == "listening" || expr == "thinking" ||
+         expr == "speaking" || expr == "love" || expr == "wink" ||
+         expr == "cool" || expr == "sad" || expr == "angry" ||
+         expr == "sleepy" || expr == "surprised" || expr == "error";
 }
 
 String buildSnapshotJson() {

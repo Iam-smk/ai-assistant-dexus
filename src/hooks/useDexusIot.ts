@@ -55,6 +55,14 @@ import { useSpeechSynthesis } from './useSpeechSynthesis';
 const POLL_INTERVAL_MS = 550;
 const REQUEST_TIMEOUT_MS = 3500;
 const MAX_RETRY_ERRORS = 3;
+const PROXIMITY_ALERT_CM = 8;
+const PROXIMITY_CLEAR_CM = 14;
+const PROXIMITY_COOLDOWN_MS = 8000;
+
+const PROXIMITY_WARNINGS = [
+  "Hey! Don't come near me! Please step back a little.",
+  "Whoa, too close! Don't come near me—stay back beyond 8 centimeters!",
+];
 
 function createId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -70,37 +78,6 @@ function formatLogTime(ts: number): string {
     minute: '2-digit',
     second: '2-digit',
   });
-}
-
-function mapIntentToOledExpression(
-  intentId: string,
-  category: string,
-): OledEyeExpression {
-  if (
-    intentId === 'smalltalk_compliment' ||
-    intentId === 'general_thank_you' ||
-    intentId === 'iot_fun_interaction' ||
-    intentId === 'general_nice_to_meet'
-  ) {
-    return 'love';
-  }
-  if (intentId === 'general_goodbye' || intentId === 'general_good_night') {
-    return 'sleepy';
-  }
-  if (intentId === 'unknown') {
-    return 'curious';
-  }
-  if (
-    category === 'greeting' ||
-    intentId === 'iot_introduce_name' ||
-    intentId === 'iot_remembered_name' ||
-    intentId === 'smalltalk_joke' ||
-    intentId === 'smalltalk_joke_more' ||
-    intentId === 'smalltalk_motivation'
-  ) {
-    return 'happy';
-  }
-  return 'speaking';
 }
 
 function buildInitialPreferences(): StoredIotPreferences {
@@ -208,6 +185,9 @@ export function useDexusIot() {
   const lastGreetingIdRef = useRef<string | null>(null);
   const hasGreetedCurrentVisitorRef = useRef<boolean>(false);
   const lastGreetingAtRef = useRef<number>(0);
+  const isTooCloseRef = useRef<boolean>(false);
+  const lastProximityAlertAtRef = useRef<number>(0);
+  const proximityWarningTurnRef = useRef<number>(0);
   const lastSeenPresenceSeqRef = useRef<number>(0);
   const wasDetectedRef = useRef<boolean>(false);
   const awaitingNameRef = useRef<boolean>(false);
@@ -460,14 +440,10 @@ export function useDexusIot() {
         appendLog(`Visitor identified as ${outcome.visitorName}.`, 'success');
       }
 
-      const { engineOutput } = outcome;
+      const { engineOutput, suggestedExpression } = outcome;
       setContext(engineOutput.updatedContext);
 
-      const nextExpr = mapIntentToOledExpression(
-        engineOutput.intentId,
-        engineOutput.category,
-      );
-      triggerIntentExpression(nextExpr, 3600);
+      triggerIntentExpression(suggestedExpression, 3800);
 
       appendLog(
         `Robot response generated (${engineOutput.intentName}, ${Math.round(
@@ -557,6 +533,56 @@ export function useDexusIot() {
       const detectedNow = snapshot.personDetected;
       const wasDetected = wasDetectedRef.current;
 
+      const tooCloseNow =
+        snapshot.sensorActive &&
+        typeof snapshot.distanceCm === 'number' &&
+        snapshot.distanceCm > 0 &&
+        snapshot.distanceCm < PROXIMITY_ALERT_CM;
+
+      if (tooCloseNow) {
+        const nowTs = Date.now();
+        if (
+          !isTooCloseRef.current &&
+          nowTs - lastProximityAlertAtRef.current >= PROXIMITY_COOLDOWN_MS &&
+          !isListeningRef.current
+        ) {
+          isTooCloseRef.current = true;
+          lastProximityAlertAtRef.current = nowTs;
+          triggerIntentExpression('error', 4500);
+
+          const warningText =
+            PROXIMITY_WARNINGS[
+              proximityWarningTurnRef.current % PROXIMITY_WARNINGS.length
+            ];
+          proximityWarningTurnRef.current += 1;
+
+          appendLog(
+            `Too close (${snapshot.distanceCm} cm < ${PROXIMITY_ALERT_CM} cm) — ERROR eyes & proximity alert.`,
+            'error',
+          );
+
+          const alertMessage: ChatMessage = {
+            id: createId('msg'),
+            role: 'assistant',
+            text: warningText,
+            timestamp: nowTs,
+            intentId: 'iot_proximity_alert',
+            intentName: 'Proximity Alert (< 8 cm)',
+            category: 'general',
+            confidence: 1,
+            strategy: 'exact_phrase',
+          };
+          setMessages((prev) => [...prev, alertMessage]);
+          setLastRobotResponse(warningText);
+          speakRobotUtterance(warningText);
+        }
+      } else if (
+        snapshot.distanceCm === null ||
+        snapshot.distanceCm >= PROXIMITY_CLEAR_CM
+      ) {
+        isTooCloseRef.current = false;
+      }
+
       if (detectedNow && !wasDetected) {
         setLastDetectionTime(Date.now());
         appendLog(
@@ -580,6 +606,7 @@ export function useDexusIot() {
       }
 
       if (
+        !tooCloseNow &&
         detectedNow &&
         autoDetectionArmedRef.current &&
         greetingEnabledRef.current &&
@@ -605,7 +632,7 @@ export function useDexusIot() {
         }
       }
     },
-    [appendLog, deliverGreeting],
+    [appendLog, deliverGreeting, speakRobotUtterance, triggerIntentExpression],
   );
 
   const stopPolling = useCallback(() => {
@@ -1066,7 +1093,12 @@ export function useDexusIot() {
       connectionStatus === 'error' ||
       sensorStatus === 'error' ||
       Boolean(recognition.error) ||
-      Boolean(synthesis.speechError)
+      Boolean(synthesis.speechError) ||
+      (connectionStatus === 'connected' &&
+        sensorSnapshot?.sensorActive &&
+        typeof sensorSnapshot.distanceCm === 'number' &&
+        sensorSnapshot.distanceCm > 0 &&
+        sensorSnapshot.distanceCm < PROXIMITY_ALERT_CM)
     ) {
       return 'error';
     }
@@ -1098,6 +1130,7 @@ export function useDexusIot() {
     recognition.isListening,
     sensorSnapshot?.distanceCm,
     sensorSnapshot?.personDetected,
+    sensorSnapshot?.sensorActive,
     sensorStatus,
     synthesis.isSpeaking,
     synthesis.speechError,

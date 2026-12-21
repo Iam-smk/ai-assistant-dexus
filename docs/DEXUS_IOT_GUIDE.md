@@ -78,7 +78,7 @@ All endpoints include CORS and Chromium Private Network Access headers:
 | `POST` | `/api/test-sensor` | Immediate HC-SR04 sample & echo check | `{"action":"test_sensor"}` |
 | `POST` | `/api/detection` | Arm or pause ultrasonic auto-detection | `{"enabled":true}` |
 | `POST` | `/api/config` | Update threshold & hysteresis params | `{"detectionThresholdCm":80,"exitDistanceCm":105,"minStableSamples":3,"cooldownSeconds":15}` |
-| `POST` | `/api/expression` | Set White OLED eye expression (`idle`, `happy`, `curious`, `listening`, `thinking`, `speaking`, `love`, `surprised`, `sleepy`, `error`) | `{"expression":"happy","durationMs":3800,"label":"HAPPY"}` |
+| `POST` | `/api/expression` | Set OLED eye expression (`idle`, `happy`, `excited`, `love`, `wink`, `cool`, `sad`, `angry`, `curious`, `surprised`, `listening`, `thinking`, `speaking`, `sleepy`, `error`) | `{"expression":"love","durationMs":3800,"label":"LOVE"}` |
 
 ### Sensor JSON Response Schema
 

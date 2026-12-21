@@ -8,7 +8,18 @@ import type {
   IntentDefinition,
   ResponseEntry,
 } from '../types/conversation';
-import type { RobotVoicePreset } from '../types/iot';
+import type { OledEyeExpression, RobotVoicePreset } from '../types/iot';
+
+const REQUESTED_EMOTION_REGEX =
+  /\b(idle|happy|excited|love|wink|cool|sad|angry|curious|surprised|sleepy|error)\b/iu;
+
+export function extractRequestedEmotion(
+  rawInput: string,
+): OledEyeExpression | null {
+  const match = REQUESTED_EMOTION_REGEX.exec(rawInput);
+  if (!match?.[1]) return null;
+  return match[1].toLowerCase() as OledEyeExpression;
+}
 
 const NAME_PATTERNS = [
   /^(?:hi|hello|hey)?[\s,]*(?:i\s+am|i'm|im|my\s+name\s+is|this\s+is|call\s+me)\s+([\p{L}][\p{L}'-]{1,24}(?:\s+[\p{L}][\p{L}'-]{1,24})?)$/iu,
@@ -22,6 +33,13 @@ const RESERVED_NON_NAMES = new Set([
   'okay',
   'ok',
   'happy',
+  'sad',
+  'angry',
+  'upset',
+  'lonely',
+  'cool',
+  'excited',
+  'sleepy',
   'here',
   'ready',
   'sorry',
@@ -88,6 +106,54 @@ export interface ProcessRobotTurnOutput {
   engineOutput: EngineOutput;
   visitorName: string | null;
   stopSpeechRequested: boolean;
+  suggestedExpression: OledEyeExpression;
+}
+
+function resolveSuggestedExpression(
+  intentId: string,
+  category: string,
+  userText: string,
+): OledEyeExpression {
+  if (intentId === 'iot_show_emotion') {
+    return extractRequestedEmotion(userText) ?? 'happy';
+  }
+  if (
+    intentId === 'iot_love_you' ||
+    intentId === 'smalltalk_compliment' ||
+    intentId === 'general_thank_you' ||
+    intentId === 'general_nice_to_meet'
+  ) {
+    return 'love';
+  }
+  if (intentId === 'iot_sad_comfort') {
+    return 'sad';
+  }
+  if (intentId === 'iot_rude_or_angry') {
+    return 'angry';
+  }
+  if (intentId === 'iot_cool_wink') {
+    return /\bwink\b/iu.test(userText) ? 'wink' : 'cool';
+  }
+  if (intentId === 'smalltalk_joke' || intentId === 'smalltalk_joke_more') {
+    return 'wink';
+  }
+  if (intentId === 'smalltalk_motivation' || intentId === 'iot_fun_interaction') {
+    return 'excited';
+  }
+  if (intentId === 'general_goodbye' || intentId === 'general_good_night') {
+    return 'sleepy';
+  }
+  if (intentId === 'unknown') {
+    return 'curious';
+  }
+  if (
+    category === 'greeting' ||
+    intentId === 'iot_introduce_name' ||
+    intentId === 'iot_remembered_name'
+  ) {
+    return 'happy';
+  }
+  return 'speaking';
 }
 
 export function processRobotConversationTurn(
@@ -152,6 +218,7 @@ export function processRobotConversationTurn(
         },
         visitorName: nextVisitorName,
         stopSpeechRequested: false,
+        suggestedExpression: 'happy',
       };
     }
   }
@@ -166,6 +233,7 @@ export function processRobotConversationTurn(
       },
       visitorName: null,
       stopSpeechRequested: false,
+      suggestedExpression: 'curious',
     };
   }
 
@@ -179,20 +247,37 @@ export function processRobotConversationTurn(
       },
       visitorName,
       stopSpeechRequested: false,
+      suggestedExpression: 'happy',
     };
   }
 
-  const finalText = nextVisitorName
+  let responseText = nextVisitorName
     ? engineOutput.responseText.split('{{visitorName}}').join(nextVisitorName)
     : engineOutput.responseText;
+
+  const suggestedExpression = resolveSuggestedExpression(
+    engineOutput.intentId,
+    engineOutput.category,
+    userText,
+  );
+
+  if (engineOutput.intentId === 'iot_cool_wink') {
+    responseText =
+      suggestedExpression === 'wink'
+        ? 'Right back at you! Here is a playful DEXUS robot wink.'
+        : 'Looking sharp! Putting on my cool robot shades just for you.';
+  } else if (engineOutput.intentId === 'iot_show_emotion') {
+    responseText = `Switching my OLED eyes to ${suggestedExpression} mode for you!`;
+  }
 
   return {
     engineOutput: {
       ...engineOutput,
-      responseText: finalText,
+      responseText,
     },
     visitorName: nextVisitorName,
     stopSpeechRequested: engineOutput.intentId === 'iot_stop_speaking',
+    suggestedExpression,
   };
 }
 

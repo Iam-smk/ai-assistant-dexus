@@ -27,11 +27,16 @@ export type RobotVoiceStage =
 export type OledEyeExpression =
   | 'idle'
   | 'happy'
+  | 'excited'
   | 'curious'
   | 'listening'
   | 'thinking'
   | 'speaking'
   | 'love'
+  | 'wink'
+  | 'cool'
+  | 'sad'
+  | 'angry'
   | 'sleepy'
   | 'surprised'
   | 'error';

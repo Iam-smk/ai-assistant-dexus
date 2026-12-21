@@ -101,6 +101,74 @@ describe('DEXUS IoT Robot Engine & ESP32 Client', () => {
     expect(turn4.engineOutput.responseText).toContain('PYTHON ONLY');
   });
 
+  it('triggers matching emotions for love, sad, angry, cool, wink, and direct face commands', () => {
+    const love = processRobotConversationTurn({
+      userText: 'I love you',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: createInitialContext(),
+      visitorName: null,
+      awaitingName: false,
+    });
+    expect(love.engineOutput.intentId).toBe('iot_love_you');
+    expect(love.suggestedExpression).toBe('love');
+    expect(love.engineOutput.responseText).toMatch(/love you too/i);
+
+    const sad = processRobotConversationTurn({
+      userText: 'I am sad',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: createInitialContext(),
+      visitorName: null,
+      awaitingName: false,
+    });
+    expect(sad.engineOutput.intentId).toBe('iot_sad_comfort');
+    expect(sad.suggestedExpression).toBe('sad');
+    expect(sad.visitorName).toBeNull();
+
+    const angry = processRobotConversationTurn({
+      userText: 'You are annoying',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: createInitialContext(),
+      visitorName: null,
+      awaitingName: false,
+    });
+    expect(angry.engineOutput.intentId).toBe('iot_rude_or_angry');
+    expect(angry.suggestedExpression).toBe('angry');
+
+    const wink = processRobotConversationTurn({
+      userText: 'Wink at me',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: createInitialContext(),
+      visitorName: null,
+      awaitingName: false,
+    });
+    expect(wink.suggestedExpression).toBe('wink');
+
+    const directExcited = processRobotConversationTurn({
+      userText: 'Show excited face',
+      baseIntents: DEFAULT_INTENTS,
+      baseResponses: DEFAULT_RESPONSES,
+      config: DEFAULT_ASSISTANT_CONFIG,
+      language: 'en-IN',
+      context: createInitialContext(),
+      visitorName: null,
+      awaitingName: false,
+    });
+    expect(directExcited.engineOutput.intentId).toBe('iot_show_emotion');
+    expect(directExcited.suggestedExpression).toBe('excited');
+  });
+
   it('validates ESP32 IPv4/URL endpoints and diagnoses HTTPS mixed content accurately', () => {
     const validLan = validateAndNormalizeEsp32Endpoint('192.168.1.105', 'http:');
     expect(validLan.ok).toBe(true);

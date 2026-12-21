@@ -203,6 +203,99 @@ function renderOledFace(expression: OledEyeExpression, oledColor: string) {
         </svg>
       );
 
+    case 'excited':
+      return (
+        <svg viewBox="0 0 128 64" className="h-24 w-48" aria-hidden="true">
+          {[38, 90].map((cx) => (
+            <path
+              key={cx}
+              d={`M ${cx} 9 L ${cx + 5} 21 L ${cx + 17} 26 L ${cx + 5} 31 L ${cx} 43 L ${cx - 5} 31 L ${cx - 17} 26 L ${cx - 5} 21 Z`}
+              fill={oledColor}
+              className="animate-pulse"
+            />
+          ))}
+          <path
+            d="M 48 48 Q 64 60 80 48 Z"
+            fill={oledColor}
+          />
+        </svg>
+      );
+
+    case 'wink':
+      return (
+        <svg viewBox="0 0 128 64" className="h-24 w-48" aria-hidden="true">
+          <rect x="24" y="15" width="28" height="28" rx="9" fill={oledColor} />
+          <circle cx="32" cy="22" r="3.5" fill="#020617" />
+          {/* Winking right eye */}
+          <path
+            d="M 74 30 Q 90 16 106 30"
+            fill="none"
+            stroke={oledColor}
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 52 50 Q 64 58 78 49"
+            fill="none"
+            stroke={oledColor}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
+    case 'cool':
+      return (
+        <svg viewBox="0 0 128 64" className="h-24 w-48" aria-hidden="true">
+          {/* Pixel sunglasses */}
+          <rect x="18" y="16" width="38" height="22" rx="4" fill={oledColor} />
+          <rect x="72" y="16" width="38" height="22" rx="4" fill={oledColor} />
+          <rect x="54" y="21" width="20" height="5" fill={oledColor} />
+          <line x1="25" y1="21" x2="36" y2="32" stroke="#020617" strokeWidth="3" />
+          <line x1="79" y1="21" x2="90" y2="32" stroke="#020617" strokeWidth="3" />
+          <path
+            d="M 54 51 L 74 48"
+            stroke={oledColor}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
+    case 'sad':
+      return (
+        <svg viewBox="0 0 128 64" className="h-24 w-48" aria-hidden="true">
+          {/* Sad droopy tilted eyes */}
+          <path d="M 22 28 L 52 19 L 52 38 L 22 38 Z" fill={oledColor} />
+          <path d="M 106 28 L 76 19 L 76 38 L 106 38 Z" fill={oledColor} />
+          {/* Tear drop */}
+          <circle cx="28" cy="46" r="3" fill={oledColor} className="animate-bounce" />
+          <path
+            d="M 50 56 Q 64 47 78 56"
+            fill="none"
+            stroke={oledColor}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
+    case 'angry':
+      return (
+        <svg viewBox="0 0 128 64" className="h-24 w-48" aria-hidden="true">
+          {/* Fierce angled angry eyes */}
+          <path d="M 22 15 L 54 27 L 54 40 L 22 40 Z" fill={oledColor} />
+          <path d="M 106 15 L 74 27 L 74 40 L 106 40 Z" fill={oledColor} />
+          <path
+            d="M 48 54 L 58 49 L 70 49 L 80 54"
+            fill="none"
+            stroke={oledColor}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
     case 'sleepy':
       return (
         <svg viewBox="0 0 128 64" className="h-24 w-48" aria-hidden="true">

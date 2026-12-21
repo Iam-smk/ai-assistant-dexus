@@ -47,23 +47,31 @@ const OLED_EXPRESSIONS: ReadonlyArray<{
 }> = [
   { id: 'idle', label: 'Idle' },
   { id: 'happy', label: 'Happy' },
+  { id: 'excited', label: 'Excited' },
+  { id: 'love', label: 'Love' },
+  { id: 'wink', label: 'Wink' },
+  { id: 'cool', label: 'Cool' },
+  { id: 'sad', label: 'Sad' },
+  { id: 'angry', label: 'Angry' },
   { id: 'curious', label: 'Curious' },
+  { id: 'surprised', label: 'Surprised' },
   { id: 'listening', label: 'Listening' },
   { id: 'thinking', label: 'Thinking' },
   { id: 'speaking', label: 'Speaking' },
-  { id: 'love', label: 'Love' },
-  { id: 'surprised', label: 'Surprised' },
   { id: 'sleepy', label: 'Sleepy' },
   { id: 'error', label: 'Error' },
 ];
 
 const IOT_QUICK_PROMPTS = [
   "I'm Arun",
-  'What are you doing?',
-  'What can you do?',
+  'I love you',
   'Tell me a joke',
+  'You are cool',
+  'Wink at me',
+  'I am sad',
+  'You are annoying',
+  'What are you doing?',
   'List all 7 events',
-  'What is my name?',
 ];
 
 export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
