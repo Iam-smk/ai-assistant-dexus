@@ -401,7 +401,7 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 ${
                 isConnected && oledHardwareInfo?.available
                   ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300'
-                  : isConnected && oledHardwareInfo?.available === false
+                  : isConnected
                     ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
                     : isLight
                       ? 'border-slate-300 bg-white text-slate-600'
@@ -412,9 +412,11 @@ export function DexusIotControlCenter({ onExit }: DexusIotControlCenterProps) {
               OLED:{' '}
               {!isConnected
                 ? `PREVIEW (${activeOledExpression.toUpperCase()})`
-                : oledHardwareInfo?.available
-                  ? `${oledHardwareInfo.address} (${activeOledExpression.toUpperCase()})`
-                  : 'NOT DETECTED'}
+                : oledHardwareInfo === null
+                  ? 'FLASH v1.1 FIRMWARE'
+                  : oledHardwareInfo.available
+                    ? `${oledHardwareInfo.address} (${activeOledExpression.toUpperCase()})`
+                    : 'NOT FOUND'}
             </span>
           </div>
         </div>

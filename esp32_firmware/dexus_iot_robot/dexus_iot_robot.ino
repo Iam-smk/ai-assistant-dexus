@@ -28,7 +28,15 @@
 #endif
 
 WebServer server(HTTP_SERVER_PORT);
-Adafruit_SSD1306 display(OLED_SCREEN_WIDTH, OLED_SCREEN_HEIGHT, &Wire, OLED_RESET_PIN);
+// Force 100kHz I2C clock (breadboard-friendly) during and after display transactions
+Adafruit_SSD1306 display(
+  OLED_SCREEN_WIDTH,
+  OLED_SCREEN_HEIGHT,
+  &Wire,
+  OLED_RESET_PIN,
+  100000UL,
+  100000UL
+);
 
 // Mutable runtime detection configuration
 int detectionThresholdCm = DETECTION_DISTANCE;
@@ -120,7 +128,8 @@ void initOledDisplay() {
   }
 
   detectedOledAddress = candidateAddr;
-  if (!display.begin(SSD1306_SWITCHCAPVCC, detectedOledAddress)) {
+  // Pass periphBegin=false so Adafruit_SSD1306 keeps Wire(SDA=21, SCL=22) pins & 100kHz clock intact
+  if (!display.begin(SSD1306_SWITCHCAPVCC, detectedOledAddress, true, false)) {
     oledAvailable = false;
     Serial.printf("[DEXUS] Adafruit_SSD1306 initialization failed at 0x%02X.\n", detectedOledAddress);
     return;
