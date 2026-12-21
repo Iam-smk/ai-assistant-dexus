@@ -54,6 +54,7 @@ unsigned long lastWifiCheckMillis = 0;
 
 // White OLED expression state
 bool oledAvailable = false;
+uint8_t detectedOledAddress = OLED_I2C_ADDRESS;
 String activeExpression = "idle";
 String overrideExpression = "";
 String expressionLabel = "";
@@ -86,20 +87,42 @@ void addCorsAndPnaHeaders() {
 // White SSD1306 OLED Eye Renderer (128x64 Monochrome White)
 // ============================================================================
 void initOledDisplay() {
+  delay(100);
   Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
-  Wire.beginTransmission(OLED_I2C_ADDRESS);
-  byte i2cError = Wire.endTransmission();
+  Wire.setClock(100000); // 100kHz I2C for reliable breadboard jumper connections
 
-  if (i2cError != 0) {
+  Serial.printf("[DEXUS] Scanning I2C bus (SDA=GPIO %d, SCL=GPIO %d)...\n",
+                OLED_SDA_PIN, OLED_SCL_PIN);
+
+  byte foundCount = 0;
+  uint8_t candidateAddr = 0;
+  for (uint8_t addr = 1; addr < 127; addr++) {
+    Wire.beginTransmission(addr);
+    if (Wire.endTransmission() == 0) {
+      Serial.printf("[DEXUS] I2C device found at 0x%02X\n", addr);
+      foundCount++;
+      if (addr == OLED_I2C_ADDRESS || addr == 0x3C || addr == 0x3D) {
+        candidateAddr = addr;
+      }
+    }
+  }
+
+  if (foundCount == 0) {
     oledAvailable = false;
-    Serial.printf("[DEXUS] OLED not detected at 0x%02X (SDA=%d, SCL=%d)\n",
-                  OLED_I2C_ADDRESS, OLED_SDA_PIN, OLED_SCL_PIN);
+    Serial.println("[DEXUS] No I2C devices found! Check VCC, GND, SDA->GPIO21, SCL->GPIO22.");
     return;
   }
 
-  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_I2C_ADDRESS)) {
+  if (candidateAddr == 0) {
     oledAvailable = false;
-    Serial.println("[DEXUS] Adafruit_SSD1306 initialization failed.");
+    Serial.println("[DEXUS] Found I2C device(s), but none at OLED addresses 0x3C or 0x3D.");
+    return;
+  }
+
+  detectedOledAddress = candidateAddr;
+  if (!display.begin(SSD1306_SWITCHCAPVCC, detectedOledAddress)) {
+    oledAvailable = false;
+    Serial.printf("[DEXUS] Adafruit_SSD1306 initialization failed at 0x%02X.\n", detectedOledAddress);
     return;
   }
 
@@ -112,7 +135,7 @@ void initOledDisplay() {
   display.setCursor(18, 38);
   display.println("Booting eyes...");
   display.display();
-  Serial.println("[DEXUS] White SSD1306 OLED ready at 0x3C.");
+  Serial.printf("[DEXUS] White SSD1306 OLED ready at 0x%02X.\n", detectedOledAddress);
 }
 
 void drawThickArcUp(int cx, int cy, int rx, int ry, int thickness) {
@@ -415,7 +438,7 @@ bool isAllowedExpression(const String& expr) {
 
 String buildSnapshotJson() {
   char addrBuf[8];
-  snprintf(addrBuf, sizeof(addrBuf), "0x%02X", OLED_I2C_ADDRESS);
+  snprintf(addrBuf, sizeof(addrBuf), "0x%02X", detectedOledAddress);
 
   String json = "{";
   json += "\"deviceName\":\"" + String(DEVICE_NAME) + "\",";
