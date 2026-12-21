@@ -13,14 +13,16 @@
 #define TRIG_PIN 5
 #define ECHO_PIN 18
 
-// 0.96" / 1.3" White I2C OLED Display Pinout (SSD1306 128x64, 0x3C)
+// 0.96" / 1.3" White I2C OLED Display Pinout (128x64, built-in Wire.h driver)
 // Connect OLED VCC -> 3.3V, GND -> GND, SDA -> GPIO 21, SCL -> GPIO 22
+// No external OLED libraries required!
 #define OLED_SCREEN_WIDTH 128
 #define OLED_SCREEN_HEIGHT 64
 #define OLED_I2C_ADDRESS 0x3C
 #define OLED_SDA_PIN 21
 #define OLED_SCL_PIN 22
-#define OLED_RESET_PIN -1
+// Set to 2 if using a 1.3" SH1106 OLED; keep 0 for standard 0.96" SSD1306 OLED
+#define OLED_COLUMN_OFFSET 0
 
 // Detection & Hysteresis Defaults (can also be updated dynamically via POST /api/config)
 #define DETECTION_DISTANCE 80      // Trigger human detection at <= 80 cm (10-100 cm)

@@ -49,9 +49,7 @@ Because the HC-SR04 runs at **5V** and its `ECHO` pin outputs a **5V** pulse whi
 
 1. Open [dexus_iot_robot.ino](file:///d:/ai-assistant-dexus/esp32_firmware/dexus_iot_robot/dexus_iot_robot.ino) in Arduino IDE.
 2. Ensure **ESP32 by Espressif Systems** is installed in **Tools → Board → Boards Manager**.
-3. Install these libraries via **Tools → Manage Libraries…**:
-   - **Adafruit SSD1306**
-   - **Adafruit GFX Library**
+3. **No extra OLED libraries are required**—the sketch includes a standalone `Wire.h` SSD1306/SH1106 driver (`128×64` White OLED). *(If using a `1.3"` `SH1106` panel with shifted pixels, set `OLED_COLUMN_OFFSET` to `2` in [config.h](file:///d:/ai-assistant-dexus/esp32_firmware/dexus_iot_robot/config.h).)*
 4. Copy `esp32_firmware/dexus_iot_robot/secrets.example.h` to `esp32_firmware/dexus_iot_robot/secrets.h` in the same folder:
    ```cpp
    #define WIFI_SSID "Your_LAN_SSID"

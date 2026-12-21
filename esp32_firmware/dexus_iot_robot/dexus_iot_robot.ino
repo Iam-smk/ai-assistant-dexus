@@ -1,24 +1,25 @@
 /*
  * DEXUS IoT — Physical Voice Interactive Robot
- * Hardware: ESP32 DevKit V1 + HC-SR04 Ultrasonic Sensor + White 128x64 I2C OLED (SSD1306)
+ * Hardware: ESP32 DevKit V1 + HC-SR04 Ultrasonic Sensor + White 128x64 I2C OLED
+ *
+ * ZERO external libraries required! Uses only built-in ESP32 libraries:
+ *   - WiFi.h
+ *   - WebServer.h
+ *   - Wire.h
  *
  * Arduino IDE Setup:
- * 1. Install ESP32 Board Support (Espressif Systems) in Boards Manager.
- * 2. Install libraries in Library Manager:
- *      - "Adafruit SSD1306"
- *      - "Adafruit GFX Library"
- * 3. Copy secrets.example.h -> secrets.h and set WIFI_SSID & WIFI_PASSWORD.
- * 4. Wiring:
- *      HC-SR04: VCC->5V(VIN), GND->GND, TRIG->GPIO 5, ECHO->1k+2k Voltage Divider->GPIO 18
- *      White OLED (SSD1306): VCC->3.3V, GND->GND, SDA->GPIO 21, SCL->GPIO 22
- * 5. Upload sketch and open Serial Monitor at 115200 baud to read the ESP32 IP address.
+ * 1. Copy secrets.example.h -> secrets.h and set WIFI_SSID & WIFI_PASSWORD.
+ * 2. Wiring:
+ *      HC-SR04: VCC->5V(VIN), GND->GND, TRIG->GPIO 5, ECHO->(1k+2k divider)->GPIO 18
+ *      White OLED: VCC->3.3V, GND->GND, SDA->GPIO 21, SCL->GPIO 22
+ * 3. Upload sketch and open Serial Monitor at 115200 baud to read the ESP32 IP address.
  */
 
 #include <WiFi.h>
 #include <WebServer.h>
 #include <Wire.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
+#include <math.h>
+#include <string.h>
 #include "config.h"
 
 #if __has_include("secrets.h")
@@ -28,15 +29,6 @@
 #endif
 
 WebServer server(HTTP_SERVER_PORT);
-// Force 100kHz I2C clock (breadboard-friendly) during and after display transactions
-Adafruit_SSD1306 display(
-  OLED_SCREEN_WIDTH,
-  OLED_SCREEN_HEIGHT,
-  &Wire,
-  OLED_RESET_PIN,
-  100000UL,
-  100000UL
-);
 
 // Mutable runtime detection configuration
 int detectionThresholdCm = DETECTION_DISTANCE;
@@ -60,7 +52,8 @@ bool hasEverDetected = false;
 unsigned long lastSampleMillis = 0;
 unsigned long lastWifiCheckMillis = 0;
 
-// White OLED expression state
+// Built-in 128x64 White OLED framebuffer (1024 bytes) & expression state
+uint8_t oledBuffer[OLED_SCREEN_WIDTH * (OLED_SCREEN_HEIGHT / 8)];
 bool oledAvailable = false;
 uint8_t detectedOledAddress = OLED_I2C_ADDRESS;
 String activeExpression = "idle";
@@ -70,6 +63,55 @@ unsigned long overrideUntilMillis = 0;
 bool overrideIndefinite = false;
 unsigned long lastOledFrameMillis = 0;
 unsigned long animTick = 0;
+
+// Minimal 5x7 font for uppercase/lowercase/digits/punctuation (ASCII 32..122, subset via lookup)
+struct Glyph5x7 {
+  char ch;
+  uint8_t cols[5];
+};
+
+static const Glyph5x7 MINI_FONT[] PROGMEM = {
+  {' ', {0x00, 0x00, 0x00, 0x00, 0x00}},
+  {'!', {0x00, 0x00, 0x5F, 0x00, 0x00}},
+  {'.', {0x00, 0x60, 0x60, 0x00, 0x00}},
+  {'-', {0x08, 0x08, 0x08, 0x08, 0x08}},
+  {':', {0x00, 0x36, 0x36, 0x00, 0x00}},
+  {'0', {0x3E, 0x51, 0x49, 0x45, 0x3E}},
+  {'1', {0x00, 0x42, 0x7F, 0x40, 0x00}},
+  {'2', {0x42, 0x61, 0x51, 0x49, 0x46}},
+  {'3', {0x21, 0x41, 0x45, 0x4B, 0x31}},
+  {'4', {0x18, 0x14, 0x12, 0x7F, 0x10}},
+  {'5', {0x27, 0x45, 0x45, 0x45, 0x39}},
+  {'6', {0x3C, 0x4A, 0x49, 0x49, 0x30}},
+  {'7', {0x01, 0x71, 0x09, 0x05, 0x03}},
+  {'8', {0x36, 0x49, 0x49, 0x49, 0x36}},
+  {'9', {0x06, 0x49, 0x49, 0x29, 0x1E}},
+  {'B', {0x7F, 0x49, 0x49, 0x49, 0x36}},
+  {'C', {0x3E, 0x41, 0x41, 0x41, 0x22}},
+  {'D', {0x7F, 0x41, 0x41, 0x22, 0x1C}},
+  {'E', {0x7F, 0x49, 0x49, 0x49, 0x41}},
+  {'F', {0x7F, 0x09, 0x09, 0x09, 0x01}},
+  {'I', {0x00, 0x41, 0x7F, 0x41, 0x00}},
+  {'O', {0x3E, 0x41, 0x41, 0x41, 0x3E}},
+  {'R', {0x7F, 0x09, 0x19, 0x29, 0x46}},
+  {'S', {0x46, 0x49, 0x49, 0x49, 0x31}},
+  {'T', {0x01, 0x01, 0x7F, 0x01, 0x01}},
+  {'U', {0x3F, 0x40, 0x40, 0x40, 0x3F}},
+  {'W', {0x3F, 0x40, 0x38, 0x40, 0x3F}},
+  {'X', {0x63, 0x14, 0x08, 0x14, 0x63}},
+  {'Z', {0x61, 0x51, 0x49, 0x45, 0x43}},
+  {'c', {0x38, 0x44, 0x44, 0x44, 0x20}},
+  {'d', {0x38, 0x44, 0x44, 0x48, 0x7F}},
+  {'e', {0x38, 0x54, 0x54, 0x54, 0x18}},
+  {'g', {0x0C, 0x52, 0x52, 0x52, 0x3E}},
+  {'i', {0x00, 0x44, 0x7D, 0x40, 0x00}},
+  {'n', {0x7C, 0x08, 0x04, 0x04, 0x78}},
+  {'o', {0x38, 0x44, 0x44, 0x44, 0x38}},
+  {'s', {0x48, 0x54, 0x54, 0x54, 0x20}},
+  {'t', {0x04, 0x3F, 0x44, 0x40, 0x20}},
+  {'y', {0x0C, 0x50, 0x50, 0x50, 0x3C}},
+  {'z', {0x44, 0x64, 0x54, 0x4C, 0x44}},
+};
 
 // Forward declarations
 void addCorsAndPnaHeaders();
@@ -92,59 +134,142 @@ void addCorsAndPnaHeaders() {
 }
 
 // ============================================================================
-// White SSD1306 OLED Eye Renderer (128x64 Monochrome White)
+// Standalone I2C OLED Driver & Graphics Primitives (Zero External Libraries)
 // ============================================================================
-void initOledDisplay() {
-  delay(100);
-  Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
-  Wire.setClock(100000); // 100kHz I2C for reliable breadboard jumper connections
+void oledSendCmd(uint8_t cmd) {
+  Wire.beginTransmission(detectedOledAddress);
+  Wire.write(0x00);
+  Wire.write(cmd);
+  Wire.endTransmission();
+}
 
-  Serial.printf("[DEXUS] Scanning I2C bus (SDA=GPIO %d, SCL=GPIO %d)...\n",
-                OLED_SDA_PIN, OLED_SCL_PIN);
+void oledFlush() {
+  if (!oledAvailable) return;
+  for (uint8_t page = 0; page < 8; page++) {
+    oledSendCmd(0xB0 | page);
+    oledSendCmd(0x00 | (OLED_COLUMN_OFFSET & 0x0F));
+    oledSendCmd(0x10 | ((OLED_COLUMN_OFFSET >> 4) & 0x0F));
 
-  byte foundCount = 0;
-  uint8_t candidateAddr = 0;
-  for (uint8_t addr = 1; addr < 127; addr++) {
-    Wire.beginTransmission(addr);
-    if (Wire.endTransmission() == 0) {
-      Serial.printf("[DEXUS] I2C device found at 0x%02X\n", addr);
-      foundCount++;
-      if (addr == OLED_I2C_ADDRESS || addr == 0x3C || addr == 0x3D) {
-        candidateAddr = addr;
-      }
+    const uint8_t* pagePtr = &oledBuffer[page * OLED_SCREEN_WIDTH];
+    for (int col = 0; col < OLED_SCREEN_WIDTH; col += 16) {
+      Wire.beginTransmission(detectedOledAddress);
+      Wire.write(0x40);
+      Wire.write(&pagePtr[col], 16);
+      Wire.endTransmission();
     }
   }
+}
 
-  if (foundCount == 0) {
-    oledAvailable = false;
-    Serial.println("[DEXUS] No I2C devices found! Check VCC, GND, SDA->GPIO21, SCL->GPIO22.");
-    return;
+void oledClear() {
+  memset(oledBuffer, 0, sizeof(oledBuffer));
+}
+
+void oledSetPixel(int x, int y, bool white = true) {
+  if (x < 0 || x >= OLED_SCREEN_WIDTH || y < 0 || y >= OLED_SCREEN_HEIGHT) return;
+  int idx = (y >> 3) * OLED_SCREEN_WIDTH + x;
+  uint8_t mask = (uint8_t)(1 << (y & 7));
+  if (white) oledBuffer[idx] |= mask;
+  else oledBuffer[idx] &= (uint8_t)~mask;
+}
+
+void oledFillRect(int x, int y, int w, int h, bool white = true) {
+  for (int ix = x; ix < x + w; ix++) {
+    for (int iy = y; iy < y + h; iy++) {
+      oledSetPixel(ix, iy, white);
+    }
   }
+}
 
-  if (candidateAddr == 0) {
-    oledAvailable = false;
-    Serial.println("[DEXUS] Found I2C device(s), but none at OLED addresses 0x3C or 0x3D.");
-    return;
+void oledDrawLine(int x0, int y0, int x1, int y1, bool white = true) {
+  int dx = abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+  int dy = -abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+  int err = dx + dy;
+  while (true) {
+    oledSetPixel(x0, y0, white);
+    if (x0 == x1 && y0 == y1) break;
+    int e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
   }
+}
 
-  detectedOledAddress = candidateAddr;
-  // Pass periphBegin=false so Adafruit_SSD1306 keeps Wire(SDA=21, SCL=22) pins & 100kHz clock intact
-  if (!display.begin(SSD1306_SWITCHCAPVCC, detectedOledAddress, true, false)) {
-    oledAvailable = false;
-    Serial.printf("[DEXUS] Adafruit_SSD1306 initialization failed at 0x%02X.\n", detectedOledAddress);
-    return;
+void oledDrawCircle(int cx, int cy, int r, bool white = true) {
+  int x = r, y = 0;
+  int err = 1 - x;
+  while (x >= y) {
+    oledSetPixel(cx + x, cy + y, white);
+    oledSetPixel(cx + y, cy + x, white);
+    oledSetPixel(cx - y, cy + x, white);
+    oledSetPixel(cx - x, cy + y, white);
+    oledSetPixel(cx - x, cy - y, white);
+    oledSetPixel(cx - y, cy - x, white);
+    oledSetPixel(cx + y, cy - x, white);
+    oledSetPixel(cx + x, cy - y, white);
+    y++;
+    if (err < 0) err += 2 * y + 1;
+    else { x--; err += 2 * (y - x) + 1; }
   }
+}
 
-  oledAvailable = true;
-  display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
-  display.setTextSize(1);
-  display.setCursor(26, 24);
-  display.println("DEXUS ROBOT");
-  display.setCursor(18, 38);
-  display.println("Booting eyes...");
-  display.display();
-  Serial.printf("[DEXUS] White SSD1306 OLED ready at 0x%02X.\n", detectedOledAddress);
+void oledFillCircle(int cx, int cy, int r, bool white = true) {
+  for (int dy = -r; dy <= r; dy++) {
+    int dxMax = (int)sqrtf((float)(r * r - dy * dy));
+    for (int dx = -dxMax; dx <= dxMax; dx++) {
+      oledSetPixel(cx + dx, cy + dy, white);
+    }
+  }
+}
+
+void oledFillRoundRect(int x, int y, int w, int h, int r, bool white = true) {
+  if (r * 2 > w) r = w / 2;
+  if (r * 2 > h) r = h / 2;
+  oledFillRect(x + r, y, w - 2 * r, h, white);
+  oledFillRect(x, y + r, r, h - 2 * r, white);
+  oledFillRect(x + w - r, y + r, r, h - 2 * r, white);
+  oledFillCircle(x + r, y + r, r, white);
+  oledFillCircle(x + w - r - 1, y + r, r, white);
+  oledFillCircle(x + r, y + h - r - 1, r, white);
+  oledFillCircle(x + w - r - 1, y + h - r - 1, r, white);
+}
+
+void oledFillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, bool white = true) {
+  int minX = min(x0, min(x1, x2));
+  int maxX = max(x0, max(x1, x2));
+  int minY = min(y0, min(y1, y2));
+  int maxY = max(y0, max(y1, y2));
+  for (int py = minY; py <= maxY; py++) {
+    for (int px = minX; px <= maxX; px++) {
+      long w0 = (long)(x1 - x0) * (py - y0) - (long)(y1 - y0) * (px - x0);
+      long w1 = (long)(x2 - x1) * (py - y1) - (long)(y2 - y1) * (px - x1);
+      long w2 = (long)(x0 - x2) * (py - y2) - (long)(y0 - y2) * (px - x2);
+      bool hasNeg = (w0 < 0) || (w1 < 0) || (w2 < 0);
+      bool hasPos = (w0 > 0) || (w1 > 0) || (w2 > 0);
+      if (!(hasNeg && hasPos)) oledSetPixel(px, py, white);
+    }
+  }
+}
+
+void oledDrawChar(int x, int y, char c) {
+  size_t count = sizeof(MINI_FONT) / sizeof(MINI_FONT[0]);
+  for (size_t i = 0; i < count; i++) {
+    Glyph5x7 g;
+    memcpy_P(&g, &MINI_FONT[i], sizeof(Glyph5x7));
+    if (g.ch == c) {
+      for (int col = 0; col < 5; col++) {
+        uint8_t bits = g.cols[col];
+        for (int row = 0; row < 7; row++) {
+          if (bits & (1 << row)) oledSetPixel(x + col, y + row, true);
+        }
+      }
+      return;
+    }
+  }
+}
+
+void oledDrawText(int x, int y, const String& text) {
+  for (unsigned int i = 0; i < text.length(); i++) {
+    oledDrawChar(x + (int)i * 6, y, text[i]);
+  }
 }
 
 void drawThickArcUp(int cx, int cy, int rx, int ry, int thickness) {
@@ -152,7 +277,7 @@ void drawThickArcUp(int cx, int cy, int rx, int ry, int thickness) {
     for (int x = -rx; x <= rx; x++) {
       float norm = (float)x / (float)rx;
       int yOffset = (int)(ry * sqrtf(fmaxf(0.0f, 1.0f - norm * norm)));
-      display.drawPixel(cx + x, cy - yOffset + t, SSD1306_WHITE);
+      oledSetPixel(cx + x, cy - yOffset + t, true);
     }
   }
 }
@@ -162,21 +287,75 @@ void drawThickArcDown(int cx, int cy, int rx, int ry, int thickness) {
     for (int x = -rx; x <= rx; x++) {
       float norm = (float)x / (float)rx;
       int yOffset = (int)(ry * sqrtf(fmaxf(0.0f, 1.0f - norm * norm)));
-      display.drawPixel(cx + x, cy + yOffset - t, SSD1306_WHITE);
+      oledSetPixel(cx + x, cy + yOffset - t, true);
     }
   }
 }
 
 void drawHeartEye(int cx, int cy, int scale) {
   int r = 6 + scale;
-  display.fillCircle(cx - r + 1, cy - 3, r, SSD1306_WHITE);
-  display.fillCircle(cx + r - 1, cy - 3, r, SSD1306_WHITE);
-  display.fillTriangle(
+  oledFillCircle(cx - r + 1, cy - 3, r, true);
+  oledFillCircle(cx + r - 1, cy - 3, r, true);
+  oledFillTriangle(
     cx - (2 * r - 1), cy - 1,
     cx + (2 * r - 1), cy - 1,
     cx, cy + (2 * r + 2),
-    SSD1306_WHITE
+    true
   );
+}
+
+void initOledDisplay() {
+  delay(100);
+  Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
+  Wire.setClock(100000);
+
+  Serial.printf("[DEXUS] Scanning I2C bus (SDA=GPIO %d, SCL=GPIO %d)...\n",
+                OLED_SDA_PIN, OLED_SCL_PIN);
+
+  uint8_t candidateAddr = 0;
+  for (uint8_t addr = 1; addr < 127; addr++) {
+    Wire.beginTransmission(addr);
+    if (Wire.endTransmission() == 0) {
+      Serial.printf("[DEXUS] I2C device found at 0x%02X\n", addr);
+      if (addr == OLED_I2C_ADDRESS || addr == 0x3C || addr == 0x3D) {
+        candidateAddr = addr;
+      }
+    }
+  }
+
+  if (candidateAddr == 0) {
+    oledAvailable = false;
+    Serial.println("[DEXUS] OLED not found at 0x3C or 0x3D.");
+    return;
+  }
+
+  detectedOledAddress = candidateAddr;
+
+  // Initialize SSD1306/SH1106 with internal charge pump enabled
+  oledSendCmd(0xAE); // Display OFF
+  oledSendCmd(0xD5); oledSendCmd(0x80);
+  oledSendCmd(0xA8); oledSendCmd(0x3F);
+  oledSendCmd(0xD3); oledSendCmd(0x00);
+  oledSendCmd(0x40);
+  oledSendCmd(0x8D); oledSendCmd(0x14); // Charge pump ON
+  oledSendCmd(0x20); oledSendCmd(0x02); // Page addressing mode
+  oledSendCmd(0xA1); // Segment remap
+  oledSendCmd(0xC8); // COM scan reverse
+  oledSendCmd(0xDA); oledSendCmd(0x12);
+  oledSendCmd(0x81); oledSendCmd(0xCF); // Contrast
+  oledSendCmd(0xD9); oledSendCmd(0xF1);
+  oledSendCmd(0xDB); oledSendCmd(0x40);
+  oledSendCmd(0xA4);
+  oledSendCmd(0xA6);
+  oledSendCmd(0x2E);
+  oledSendCmd(0xAF); // Display ON
+
+  oledAvailable = true;
+  oledClear();
+  oledDrawText(28, 24, "DEXUS ROBOT");
+  oledDrawText(24, 38, "Booting...");
+  oledFlush();
+  Serial.printf("[DEXUS] White OLED ready at 0x%02X (built-in Wire driver).\n", detectedOledAddress);
 }
 
 String resolveHardwareExpression() {
@@ -187,17 +366,10 @@ String resolveHardwareExpression() {
     overrideExpression = "";
     expressionLabel = "";
   }
-
-  if (sensorError.length() > 0 && !sensorActive) {
-    return "error";
-  }
-  if (!autoDetectionEnabled) {
-    return "sleepy";
-  }
+  if (sensorError.length() > 0 && !sensorActive) return "error";
+  if (!autoDetectionEnabled) return "sleepy";
   if (personDetected) {
-    if (hasValidDistance && lastDistanceCm <= 30.0f) {
-      return "surprised";
-    }
+    if (hasValidDistance && lastDistanceCm <= 30.0f) return "surprised";
     return "curious";
   }
   return "idle";
@@ -208,11 +380,9 @@ void renderOledExpression() {
 
   animTick++;
   activeExpression = resolveHardwareExpression();
-  display.clearDisplay();
+  oledClear();
 
-  // Gentle blink every ~34 frames during idle
   bool isBlink = (activeExpression == "idle") && ((animTick % 34) == 0 || (animTick % 34) == 1);
-  // Subtle horizontal look offset in idle
   int lookShift = 0;
   if (activeExpression == "idle") {
     int phase = (animTick / 12) % 4;
@@ -231,72 +401,67 @@ void renderOledExpression() {
     drawThickArcDown(64, 50, 10, 5, 2);
   } else if (activeExpression == "listening") {
     int pulseR = (animTick % 4 < 2) ? 16 : 14;
-    display.drawCircle(36, 28, pulseR, SSD1306_WHITE);
-    display.drawCircle(92, 28, pulseR, SSD1306_WHITE);
-    display.fillCircle(36, 28, 7, SSD1306_WHITE);
-    display.fillCircle(92, 28, 7, SSD1306_WHITE);
-    // Equalizer bars at bottom
+    oledDrawCircle(36, 28, pulseR, true);
+    oledDrawCircle(92, 28, pulseR, true);
+    oledFillCircle(36, 28, 7, true);
+    oledFillCircle(92, 28, 7, true);
     int h1 = (animTick % 3 == 0) ? 9 : 4;
     int h2 = (animTick % 2 == 0) ? 11 : 6;
-    display.fillRect(54, 58 - h1, 4, h1, SSD1306_WHITE);
-    display.fillRect(62, 58 - h2, 4, h2, SSD1306_WHITE);
-    display.fillRect(70, 58 - h1, 4, h1, SSD1306_WHITE);
+    oledFillRect(54, 58 - h1, 4, h1, true);
+    oledFillRect(62, 58 - h2, 4, h2, true);
+    oledFillRect(70, 58 - h1, 4, h1, true);
   } else if (activeExpression == "thinking") {
-    display.fillRoundRect(22, 18, 28, 22, 6, SSD1306_WHITE);
-    display.fillRoundRect(78, 14, 28, 26, 7, SSD1306_WHITE);
-    display.fillCircle(41, 24, 4, SSD1306_BLACK);
-    display.fillCircle(97, 20, 4, SSD1306_BLACK);
+    oledFillRoundRect(22, 18, 28, 22, 6, true);
+    oledFillRoundRect(78, 14, 28, 26, 7, true);
+    oledFillCircle(41, 24, 4, false);
+    oledFillCircle(97, 20, 4, false);
     int dotStep = animTick % 3;
     for (int d = 0; d < 3; d++) {
       int y = (d == dotStep) ? 50 : 53;
-      display.fillCircle(52 + d * 12, y, 2, SSD1306_WHITE);
+      oledFillCircle(52 + d * 12, y, 2, true);
     }
   } else if (activeExpression == "speaking") {
-    display.fillRoundRect(22, 12, 28, 24, 7, SSD1306_WHITE);
-    display.fillRoundRect(78, 12, 28, 24, 7, SSD1306_WHITE);
+    oledFillRoundRect(22, 12, 28, 24, 7, true);
+    oledFillRoundRect(78, 12, 28, 24, 7, true);
     int mouthH = (animTick % 2 == 0) ? 10 : 4;
-    display.fillRoundRect(48, 49 - mouthH / 2, 32, mouthH, 3, SSD1306_WHITE);
+    oledFillRoundRect(48, 49 - mouthH / 2, 32, mouthH, 3, true);
   } else if (activeExpression == "curious") {
-    display.fillRoundRect(22, 19, 26, 20, 6, SSD1306_WHITE);
-    display.fillRoundRect(76, 12, 32, 32, 9, SSD1306_WHITE);
-    display.drawLine(55, 53, 73, 49, SSD1306_WHITE);
+    oledFillRoundRect(22, 19, 26, 20, 6, true);
+    oledFillRoundRect(76, 12, 32, 32, 9, true);
+    oledDrawLine(55, 53, 73, 49, true);
   } else if (activeExpression == "surprised") {
-    display.drawCircle(36, 28, 16, SSD1306_WHITE);
-    display.drawCircle(36, 28, 15, SSD1306_WHITE);
-    display.fillCircle(36, 28, 5, SSD1306_WHITE);
-    display.drawCircle(92, 28, 16, SSD1306_WHITE);
-    display.drawCircle(92, 28, 15, SSD1306_WHITE);
-    display.fillCircle(92, 28, 5, SSD1306_WHITE);
-    display.drawCircle(64, 53, 5, SSD1306_WHITE);
+    oledDrawCircle(36, 28, 16, true);
+    oledDrawCircle(36, 28, 15, true);
+    oledFillCircle(36, 28, 5, true);
+    oledDrawCircle(92, 28, 16, true);
+    oledDrawCircle(92, 28, 15, true);
+    oledFillCircle(92, 28, 5, true);
+    oledDrawCircle(64, 53, 5, true);
   } else if (activeExpression == "sleepy") {
     drawThickArcDown(36, 28, 15, 7, 3);
     drawThickArcDown(92, 28, 15, 7, 3);
-    display.setTextSize(1);
-    display.setTextColor(SSD1306_WHITE);
-    display.setCursor(104, (animTick % 6 < 3) ? 8 : 11);
-    display.print("zZ");
+    oledDrawText(104, (animTick % 6 < 3) ? 8 : 11, "zZ");
   } else if (activeExpression == "error") {
     for (int offset = -1; offset <= 1; offset++) {
-      display.drawLine(24 + offset, 16, 48 + offset, 40, SSD1306_WHITE);
-      display.drawLine(48 + offset, 16, 24 + offset, 40, SSD1306_WHITE);
-      display.drawLine(80 + offset, 16, 104 + offset, 40, SSD1306_WHITE);
-      display.drawLine(104 + offset, 16, 80 + offset, 40, SSD1306_WHITE);
+      oledDrawLine(24 + offset, 16, 48 + offset, 40, true);
+      oledDrawLine(48 + offset, 16, 24 + offset, 40, true);
+      oledDrawLine(80 + offset, 16, 104 + offset, 40, true);
+      oledDrawLine(104 + offset, 16, 80 + offset, 40, true);
     }
     drawThickArcUp(64, 56, 12, 5, 2);
   } else {
-    // idle
     if (isBlink) {
-      display.fillRoundRect(22, 27, 28, 5, 2, SSD1306_WHITE);
-      display.fillRoundRect(78, 27, 28, 5, 2, SSD1306_WHITE);
+      oledFillRoundRect(22, 27, 28, 5, 2, true);
+      oledFillRoundRect(78, 27, 28, 5, 2, true);
     } else {
-      display.fillRoundRect(22 + lookShift, 15, 28, 28, 8, SSD1306_WHITE);
-      display.fillRoundRect(78 + lookShift, 15, 28, 28, 8, SSD1306_WHITE);
-      display.fillCircle(29 + lookShift, 22, 3, SSD1306_BLACK);
-      display.fillCircle(85 + lookShift, 22, 3, SSD1306_BLACK);
+      oledFillRoundRect(22 + lookShift, 15, 28, 28, 8, true);
+      oledFillRoundRect(78 + lookShift, 15, 28, 28, 8, true);
+      oledFillCircle(29 + lookShift, 22, 3, false);
+      oledFillCircle(85 + lookShift, 22, 3, false);
     }
   }
 
-  display.display();
+  oledFlush();
 }
 
 // ============================================================================
@@ -310,14 +475,10 @@ float measureSinglePulseCm() {
   digitalWrite(TRIG_PIN, LOW);
 
   unsigned long durationUs = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
-  if (durationUs == 0) {
-    return -1.0f;
-  }
+  if (durationUs == 0) return -1.0f;
 
   float distance = (durationUs * 0.0343f) / 2.0f;
-  if (distance < 2.0f || distance > 450.0f) {
-    return -1.0f;
-  }
+  if (distance < 2.0f || distance > 450.0f) return -1.0f;
   return distance;
 }
 
@@ -327,9 +488,7 @@ float readMedianDistanceCm() {
 
   for (int i = 0; i < 3; i++) {
     float reading = measureSinglePulseCm();
-    if (reading > 0.0f) {
-      samples[validCount++] = reading;
-    }
+    if (reading > 0.0f) samples[validCount++] = reading;
     if (i < 2) delay(18);
   }
 
@@ -419,9 +578,7 @@ int extractJsonInt(const String& body, const char* key, int fallback) {
   int colonIndex = body.indexOf(':', keyIndex + pattern.length());
   if (colonIndex < 0) return fallback;
   int start = colonIndex + 1;
-  while (start < (int)body.length() && (body[start] == ' ' || body[start] == '\t')) {
-    start++;
-  }
+  while (start < (int)body.length() && (body[start] == ' ' || body[start] == '\t')) start++;
   return body.substring(start).toInt();
 }
 
@@ -456,17 +613,11 @@ String buildSnapshotJson() {
   json += "\"rssi\":" + String(WiFi.RSSI()) + ",";
   json += "\"uptimeSeconds\":" + String(millis() / 1000UL) + ",";
   json += "\"sensorActive\":" + String(sensorActive ? "true" : "false") + ",";
-  if (sensorError.length() > 0) {
-    json += "\"sensorError\":\"" + sensorError + "\",";
-  } else {
-    json += "\"sensorError\":null,";
-  }
+  if (sensorError.length() > 0) json += "\"sensorError\":\"" + sensorError + "\",";
+  else json += "\"sensorError\":null,";
   json += "\"autoDetectionEnabled\":" + String(autoDetectionEnabled ? "true" : "false") + ",";
-  if (hasValidDistance) {
-    json += "\"distanceCm\":" + String(lastDistanceCm, 1) + ",";
-  } else {
-    json += "\"distanceCm\":null,";
-  }
+  if (hasValidDistance) json += "\"distanceCm\":" + String(lastDistanceCm, 1) + ",";
+  else json += "\"distanceCm\":null,";
   json += "\"personDetected\":" + String(personDetected ? "true" : "false") + ",";
   json += "\"stableSamples\":" + String(enterStableCount) + ",";
   json += "\"detectionThresholdCm\":" + String(detectionThresholdCm) + ",";
@@ -474,11 +625,8 @@ String buildSnapshotJson() {
   json += "\"minStableSamples\":" + String(minStableSamples) + ",";
   json += "\"cooldownSeconds\":" + String(cooldownSeconds) + ",";
   json += "\"presenceEventSeq\":" + String(presenceEventSeq) + ",";
-  if (hasEverDetected) {
-    json += "\"lastDetectionAgeMs\":" + String(millis() - lastDetectionMillis) + ",";
-  } else {
-    json += "\"lastDetectionAgeMs\":null,";
-  }
+  if (hasEverDetected) json += "\"lastDetectionAgeMs\":" + String(millis() - lastDetectionMillis) + ",";
+  else json += "\"lastDetectionAgeMs\":null,";
   json += "\"gpio\":{\"trigPin\":" + String(TRIG_PIN) + ",\"echoPin\":" + String(ECHO_PIN) + "},";
   json += "\"oled\":{\"available\":" + String(oledAvailable ? "true" : "false") +
           ",\"address\":\"" + String(addrBuf) + "\"" +
@@ -489,43 +637,22 @@ String buildSnapshotJson() {
   return json;
 }
 
-void handleOptions() {
-  addCorsAndPnaHeaders();
-  server.send(204);
-}
-
-void handleGetStatus() {
-  addCorsAndPnaHeaders();
-  server.send(200, "application/json", buildSnapshotJson());
-}
-
-void handleGetSensor() {
-  addCorsAndPnaHeaders();
-  server.send(200, "application/json", buildSnapshotJson());
-}
-
-void handlePostTestSensor() {
-  addCorsAndPnaHeaders();
-  updateUltrasonicState();
-  server.send(200, "application/json", buildSnapshotJson());
-}
+void handleOptions() { addCorsAndPnaHeaders(); server.send(204); }
+void handleGetStatus() { addCorsAndPnaHeaders(); server.send(200, "application/json", buildSnapshotJson()); }
+void handleGetSensor() { addCorsAndPnaHeaders(); server.send(200, "application/json", buildSnapshotJson()); }
+void handlePostTestSensor() { addCorsAndPnaHeaders(); updateUltrasonicState(); server.send(200, "application/json", buildSnapshotJson()); }
 
 void handlePostDetection() {
   addCorsAndPnaHeaders();
-  if (!server.hasArg("plain")) {
-    server.send(400, "application/json", "{\"error\":\"Missing JSON body\"}");
-    return;
-  }
+  if (!server.hasArg("plain")) { server.send(400, "application/json", "{\"error\":\"Missing JSON body\"}"); return; }
   String body = server.arg("plain");
   if (body.indexOf("false") >= 0) {
     autoDetectionEnabled = false;
     personDetected = false;
     enterStableCount = 0;
     exitStableCount = 0;
-    Serial.println("[DEXUS] Auto-detection paused via API");
   } else if (body.indexOf("true") >= 0) {
     autoDetectionEnabled = true;
-    Serial.println("[DEXUS] Auto-detection resumed via API");
   }
   renderOledExpression();
   server.send(200, "application/json", buildSnapshotJson());
@@ -533,34 +660,18 @@ void handlePostDetection() {
 
 void handlePostConfig() {
   addCorsAndPnaHeaders();
-  if (!server.hasArg("plain")) {
-    server.send(400, "application/json", "{\"error\":\"Missing JSON body\"}");
-    return;
-  }
+  if (!server.hasArg("plain")) { server.send(400, "application/json", "{\"error\":\"Missing JSON body\"}"); return; }
   String body = server.arg("plain");
-  int nextDetect = extractJsonInt(body, "detectionThresholdCm", detectionThresholdCm);
-  int nextExit = extractJsonInt(body, "exitDistanceCm", exitDistanceCm);
-  int nextSamples = extractJsonInt(body, "minStableSamples", minStableSamples);
-  int nextCooldown = extractJsonInt(body, "cooldownSeconds", cooldownSeconds);
-
-  detectionThresholdCm = constrain(nextDetect, 10, 100);
-  exitDistanceCm = constrain(nextExit, detectionThresholdCm + 10, 160);
-  minStableSamples = constrain(nextSamples, 2, 5);
-  cooldownSeconds = constrain(nextCooldown, 3, 120);
-
-  Serial.printf(
-    "[DEXUS] Updated thresholds: detect<=%dcm exit>=%dcm samples=%d cooldown=%ds\n",
-    detectionThresholdCm, exitDistanceCm, minStableSamples, cooldownSeconds
-  );
+  detectionThresholdCm = constrain(extractJsonInt(body, "detectionThresholdCm", detectionThresholdCm), 10, 100);
+  exitDistanceCm = constrain(extractJsonInt(body, "exitDistanceCm", exitDistanceCm), detectionThresholdCm + 10, 160);
+  minStableSamples = constrain(extractJsonInt(body, "minStableSamples", minStableSamples), 2, 5);
+  cooldownSeconds = constrain(extractJsonInt(body, "cooldownSeconds", cooldownSeconds), 3, 120);
   server.send(200, "application/json", buildSnapshotJson());
 }
 
 void handlePostExpression() {
   addCorsAndPnaHeaders();
-  if (!server.hasArg("plain")) {
-    server.send(400, "application/json", "{\"error\":\"Missing JSON body\"}");
-    return;
-  }
+  if (!server.hasArg("plain")) { server.send(400, "application/json", "{\"error\":\"Missing JSON body\"}"); return; }
   String body = server.arg("plain");
   String nextExpr = extractJsonString(body, "expression", "idle");
   nextExpr.toLowerCase();
@@ -615,13 +726,10 @@ void connectWifi() {
     Serial.print("[DEXUS] Enter this IP in DEXUS IoT Control Center: ");
     Serial.println(WiFi.localIP());
     if (oledAvailable) {
-      display.clearDisplay();
-      display.setTextSize(1);
-      display.setCursor(10, 18);
-      display.println("Wi-Fi Connected!");
-      display.setCursor(10, 34);
-      display.println(WiFi.localIP());
-      display.display();
+      oledClear();
+      oledDrawText(10, 18, "WiFi Connected");
+      oledDrawText(10, 34, WiFi.localIP().toString());
+      oledFlush();
       delay(1400);
     }
   } else {
@@ -644,19 +752,14 @@ void setup() {
 
   server.on("/api/status", HTTP_OPTIONS, handleOptions);
   server.on("/api/status", HTTP_GET, handleGetStatus);
-
   server.on("/api/sensor", HTTP_OPTIONS, handleOptions);
   server.on("/api/sensor", HTTP_GET, handleGetSensor);
-
   server.on("/api/test-sensor", HTTP_OPTIONS, handleOptions);
   server.on("/api/test-sensor", HTTP_POST, handlePostTestSensor);
-
   server.on("/api/detection", HTTP_OPTIONS, handleOptions);
   server.on("/api/detection", HTTP_POST, handlePostDetection);
-
   server.on("/api/config", HTTP_OPTIONS, handleOptions);
   server.on("/api/config", HTTP_POST, handlePostConfig);
-
   server.on("/api/expression", HTTP_OPTIONS, handleOptions);
   server.on("/api/expression", HTTP_POST, handlePostExpression);
 
