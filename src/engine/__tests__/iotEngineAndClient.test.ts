@@ -167,6 +167,13 @@ describe('DEXUS IoT Robot Engine & ESP32 Client', () => {
     });
     expect(directExcited.engineOutput.intentId).toBe('iot_show_emotion');
     expect(directExcited.suggestedExpression).toBe('excited');
+
+    expect(
+      IOT_ROBOT_GREETINGS.some((g) => /hey dude/i.test(g.text)),
+    ).toBe(true);
+    expect(
+      IOT_ROBOT_GREETINGS.some((g) => /hello! welcome to dexus/i.test(g.text)),
+    ).toBe(true);
   });
 
   it('validates ESP32 IPv4/URL endpoints and diagnoses HTTPS mixed content accurately', () => {

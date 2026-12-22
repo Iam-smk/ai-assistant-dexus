@@ -60,8 +60,8 @@ const PROXIMITY_CLEAR_CM = 14;
 const PROXIMITY_COOLDOWN_MS = 8000;
 
 const PROXIMITY_WARNINGS = [
-  "Hey! Don't come near me! Please step back a little.",
-  "Whoa, too close! Don't come near me—stay back beyond 8 centimeters!",
+  "Don't come near me!",
+  "Hey! Don't come near me! Please step back.",
 ];
 
 function createId(prefix: string): string {
