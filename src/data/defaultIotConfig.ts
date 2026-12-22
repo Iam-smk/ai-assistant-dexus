@@ -41,7 +41,7 @@ export const DEFAULT_IOT_CLOUD_CONFIG: DexusIotCloudConfig = {
   detectionThresholdCm: 80,
   exitDistanceCm: 105,
   minStableSamples: 3,
-  cooldownSeconds: 15,
+  cooldownSeconds: 5,
   greetingEnabled: true,
   defaultLanguage: 'en-IN',
   robotPreset: 'friendly',

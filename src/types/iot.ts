@@ -132,5 +132,8 @@ export interface RobotVoiceSettings extends VoiceSettings {
 export interface IotGreetingItem {
   id: string;
   text: string;
+  spokenTamilText?: string;
+  fallbackEnglishText?: string;
+  preferNaturalTamil?: boolean;
   asksName: boolean;
 }

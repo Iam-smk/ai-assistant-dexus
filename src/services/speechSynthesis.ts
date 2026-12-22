@@ -24,6 +24,25 @@ export function getAvailableVoices(): BrowserSpeechVoiceInfo[] {
   }));
 }
 
+export function hasVoiceForLanguage(language: SupportedLanguage): boolean {
+  if (!isSpeechSynthesisSupported()) return false;
+  const base = language.split('-')[0].toLowerCase();
+  const voices = window.speechSynthesis.getVoices();
+  return voices.some((v) => v.lang.toLowerCase().startsWith(base));
+}
+
+function rankVoice(voice: SpeechSynthesisVoice): number {
+  const lower = voice.name.toLowerCase();
+  let score = 0;
+  if (lower.includes('natural')) score += 40;
+  if (lower.includes('online')) score += 20;
+  if (lower.includes('pallavi') || lower.includes('valluvar')) score += 15;
+  if (lower.includes('google')) score += 12;
+  if (voice.localService) score += 5;
+  if (voice.default) score += 2;
+  return score;
+}
+
 export function findBestVoice(
   language: SupportedLanguage,
   preferredVoiceURI: string | null,
@@ -37,16 +56,16 @@ export function findBestVoice(
     if (exactMatch) return exactMatch;
   }
 
-  const exactLang = voices.find(
-    (v) => v.lang.toLowerCase() === language.toLowerCase(),
-  );
-  if (exactLang) return exactLang;
+  const exactMatches = voices
+    .filter((v) => v.lang.toLowerCase() === language.toLowerCase())
+    .sort((a, b) => rankVoice(b) - rankVoice(a));
+  if (exactMatches.length > 0) return exactMatches[0];
 
   const base = language.split('-')[0].toLowerCase();
-  const baseLangMatch = voices.find((v) =>
-    v.lang.toLowerCase().startsWith(base),
-  );
-  if (baseLangMatch) return baseLangMatch;
+  const baseMatches = voices
+    .filter((v) => v.lang.toLowerCase().startsWith(base))
+    .sort((a, b) => rankVoice(b) - rankVoice(a));
+  if (baseMatches.length > 0) return baseMatches[0];
 
   return voices.find((v) => v.default) ?? voices[0];
 }
@@ -77,8 +96,10 @@ export function speakText(
   }
 
   try {
-    // Interrupt any currently active speech before speaking the new utterance
-    window.speechSynthesis.cancel();
+    // Only cancel when speech is active/pending to avoid unnecessary Chrome/Edge TTS reset lag
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      window.speechSynthesis.cancel();
+    }
 
     const utterance = new SpeechSynthesisUtterance(text);
     const chosenVoice = findBestVoice(settings.language, settings.voiceURI);

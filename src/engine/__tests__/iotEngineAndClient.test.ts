@@ -168,6 +168,10 @@ describe('DEXUS IoT Robot Engine & ESP32 Client', () => {
     expect(directExcited.engineOutput.intentId).toBe('iot_show_emotion');
     expect(directExcited.suggestedExpression).toBe('excited');
 
+    const tamilVanakkamCount = IOT_ROBOT_GREETINGS.filter(
+      (g) => g.preferNaturalTamil && /வணக்கம்! Welcome to DEXUS/i.test(g.text),
+    ).length;
+    expect(tamilVanakkamCount).toBeGreaterThanOrEqual(5);
     expect(
       IOT_ROBOT_GREETINGS.some((g) => /hey dude/i.test(g.text)),
     ).toBe(true);

@@ -27,7 +27,8 @@ import {
   loadKnowledgeBundle,
   type KnowledgeBundle,
 } from '../services/firestoreService';
-import type { KnowledgeSource } from '../types/assistant';
+import { hasVoiceForLanguage } from '../services/speechSynthesis';
+import type { KnowledgeSource, VoiceSettings } from '../types/assistant';
 import type {
   ChatMessage,
   ConversationContext,
@@ -52,7 +53,7 @@ import {
 import { useSpeechRecognition } from './useSpeechRecognition';
 import { useSpeechSynthesis } from './useSpeechSynthesis';
 
-const POLL_INTERVAL_MS = 550;
+const POLL_INTERVAL_MS = 120;
 const REQUEST_TIMEOUT_MS = 3500;
 const MAX_RETRY_ERRORS = 3;
 const PROXIMITY_ALERT_CM = 8;
@@ -211,10 +212,13 @@ export function useDexusIot() {
   const contextRef = useRef(context);
   const visitorNameRef = useRef(visitorName);
   const voiceSettingsRef = useRef(voiceSettings);
+  const detectionThresholdCmRef = useRef(detectionThresholdCm);
+  const exitDistanceCmRef = useRef(exitDistanceCm);
   const autoDetectionArmedRef = useRef(autoDetectionArmed);
   const greetingEnabledRef = useRef(greetingEnabled);
   const cooldownSecondsRef = useRef(cooldownSeconds);
   const isSpeakingRef = useRef(false);
+  const isSpeakingWelcomeIntroRef = useRef(false);
   const isListeningRef = useRef(false);
   const handsFreeVoiceRef = useRef(handsFreeVoice);
   const autoListenTimerRef = useRef<number | null>(null);
@@ -237,6 +241,14 @@ export function useDexusIot() {
   useEffect(() => {
     voiceSettingsRef.current = voiceSettings;
   }, [voiceSettings]);
+
+  useEffect(() => {
+    detectionThresholdCmRef.current = detectionThresholdCm;
+  }, [detectionThresholdCm]);
+
+  useEffect(() => {
+    exitDistanceCmRef.current = exitDistanceCm;
+  }, [exitDistanceCm]);
 
   useEffect(() => {
     autoDetectionArmedRef.current = autoDetectionArmed;
@@ -347,12 +359,27 @@ export function useDexusIot() {
   }, [appendLog]);
 
   const speakRobotUtterance = useCallback(
-    (rawText: string, onDone?: () => void) => {
-      const settings = voiceSettingsRef.current;
-      const preset = ROBOT_VOICE_PRESETS[settings.presetId];
-      const formatted = formatTextForRobotSpeech(rawText, preset.pauseStyle);
+    (
+      rawText: string,
+      onDone?: () => void,
+      settingsOverride?: Partial<VoiceSettings>,
+    ) => {
+      const baseSettings = voiceSettingsRef.current;
+      const effectiveSettings: RobotVoiceSettings = settingsOverride
+        ? { ...baseSettings, ...settingsOverride }
+        : baseSettings;
+      const preset = ROBOT_VOICE_PRESETS[effectiveSettings.presetId];
+      const useNaturalTiming =
+        settingsOverride?.pitch === 1 && settingsOverride?.rate === 1;
+      const formatted = useNaturalTiming
+        ? rawText
+        : formatTextForRobotSpeech(rawText, preset.pauseStyle);
 
-      if (!synthesis.isSupported || settings.muted || !settings.autoSpeak) {
+      if (
+        !synthesis.isSupported ||
+        effectiveSettings.muted ||
+        !effectiveSettings.autoSpeak
+      ) {
         onDone?.();
         return;
       }
@@ -364,7 +391,7 @@ export function useDexusIot() {
       }
 
       appendLog('Robot started speaking.', 'info');
-      synthesis.speakForce(formatted, settings, () => {
+      synthesis.speakForce(formatted, effectiveSettings, () => {
         appendLog('Robot finished speaking.', 'info');
         onDone?.();
         if (
@@ -429,7 +456,23 @@ export function useDexusIot() {
 
       setMessages((prev) => [...prev, greetingMessage]);
       setLastRobotResponse(greeting.text);
-      speakRobotUtterance(greeting.text);
+      isSpeakingWelcomeIntroRef.current = false;
+
+      const useNaturalTamil =
+        Boolean(greeting.preferNaturalTamil) && hasVoiceForLanguage('ta-IN');
+      const spokenText = useNaturalTamil
+        ? (greeting.spokenTamilText ?? greeting.text)
+        : (greeting.fallbackEnglishText ?? greeting.text);
+      const speechOverride: Partial<VoiceSettings> | undefined = useNaturalTamil
+        ? {
+            language: 'ta-IN',
+            voiceURI: null,
+            pitch: 1.0,
+            rate: 1.0,
+          }
+        : undefined;
+
+      speakRobotUtterance(spokenText, undefined, speechOverride);
     },
     [appendLog, speakRobotUtterance, triggerIntentExpression],
   );
@@ -443,6 +486,7 @@ export function useDexusIot() {
       }
 
       setUiNotice(null);
+      isSpeakingWelcomeIntroRef.current = false;
       synthesis.stop();
       setManualOledExpression(null);
       setIsProcessing(true);
@@ -548,8 +592,12 @@ export function useDexusIot() {
     if (hasSpokenInitialWelcomeRef.current) return;
     hasSpokenInitialWelcomeRef.current = true;
     const timer = window.setTimeout(() => {
+      isSpeakingWelcomeIntroRef.current = true;
       speakRobotUtterance(
         "Hello! I'm DEXUS Robot. Talk to me using the microphone or wave near my ultrasonic eye!",
+        () => {
+          isSpeakingWelcomeIntroRef.current = false;
+        },
       );
     }, 220);
     return () => window.clearTimeout(timer);
@@ -588,14 +636,33 @@ export function useDexusIot() {
         return;
       }
 
-      const detectedNow = snapshot.personDetected;
-      const wasDetected = wasDetectedRef.current;
+      const distanceCm =
+        typeof snapshot.distanceCm === 'number' && snapshot.distanceCm > 0
+          ? snapshot.distanceCm
+          : null;
 
       const tooCloseNow =
         snapshot.sensorActive &&
-        typeof snapshot.distanceCm === 'number' &&
-        snapshot.distanceCm > 0 &&
-        snapshot.distanceCm < PROXIMITY_ALERT_CM;
+        distanceCm !== null &&
+        distanceCm < PROXIMITY_ALERT_CM;
+
+      const inGreetingRange =
+        snapshot.sensorActive &&
+        snapshot.autoDetectionEnabled &&
+        distanceCm !== null &&
+        distanceCm >= PROXIMITY_ALERT_CM &&
+        distanceCm <= detectionThresholdCmRef.current;
+
+      const detectedNow =
+        !tooCloseNow &&
+        (inGreetingRange || (snapshot.personDetected && distanceCm === null));
+
+      const inExitRange =
+        distanceCm !== null
+          ? distanceCm >= exitDistanceCmRef.current
+          : !snapshot.personDetected;
+
+      const wasDetected = wasDetectedRef.current;
 
       if (tooCloseNow) {
         const nowTs = Date.now();
@@ -644,10 +711,13 @@ export function useDexusIot() {
       if (detectedNow && !wasDetected) {
         setLastDetectionTime(Date.now());
         appendLog(
-          `Person detected at ${snapshot.distanceCm ?? 'unknown'} cm.`,
+          `Person detected at ${distanceCm ?? 'unknown'} cm.`,
           'success',
         );
-      } else if (!detectedNow && wasDetected) {
+      } else if (
+        wasDetected &&
+        (inExitRange || (!detectedNow && !snapshot.personDetected))
+      ) {
         hasGreetedCurrentVisitorRef.current = false;
         appendLog(
           'Visitor exited detection range (hysteresis cleared).',
@@ -655,7 +725,9 @@ export function useDexusIot() {
         );
       }
 
-      wasDetectedRef.current = detectedNow;
+      wasDetectedRef.current =
+        detectedNow ||
+        (wasDetected && !inExitRange && snapshot.personDetected);
 
       const hasNewSequenceEvent =
         snapshot.presenceEventSeq > lastSeenPresenceSeqRef.current;
@@ -673,13 +745,15 @@ export function useDexusIot() {
       ) {
         const elapsedMs = Date.now() - lastGreetingAtRef.current;
         const cooldownMs = cooldownSecondsRef.current * 1000;
+        const canInterruptOrSpeak =
+          !isSpeakingRef.current || isSpeakingWelcomeIntroRef.current;
         if (
           elapsedMs >= cooldownMs &&
-          !isSpeakingRef.current &&
+          canInterruptOrSpeak &&
           !isListeningRef.current
         ) {
           hasGreetedCurrentVisitorRef.current = true;
-          deliverGreeting('ultrasonic', snapshot.distanceCm);
+          deliverGreeting('ultrasonic', distanceCm);
         } else if (hasNewSequenceEvent && elapsedMs < cooldownMs) {
           appendLog(
             `Presence event held by greeting cooldown (${Math.ceil(
@@ -994,6 +1068,7 @@ export function useDexusIot() {
 
   const stopRobotSpeaking = useCallback(() => {
     manualStopSpeechRef.current = true;
+    isSpeakingWelcomeIntroRef.current = false;
     if (autoListenTimerRef.current !== null) {
       window.clearTimeout(autoListenTimerRef.current);
       autoListenTimerRef.current = null;
